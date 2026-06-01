@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feiticeiros & Maldições 2.5 - Ficha Dinâmica</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-canvas: #090b11;
+            --bg-box: #131722;
+            --bg-field: #1b2030;
+            --accent-purple: #7b42f6;
+            --accent-purple-hover: #9666f8;
+            --accent-glow: rgba(123, 66, 246, 0.25);
+            --text-main: #f1f5f9;
+            --text-muted: #64748b;
+            --border-color: #262f45;
+            
+            --color-hp: #ef4444;
+            --color-ea: #10b981;
+            --color-def: #f59e0b;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-canvas);
+            color: var(--text-main);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 15px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            overflow: hidden;
+        }
+
+        /* === HEADER === */
+        .sheet-header {
+            background-color: var(--bg-box);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: nowrap;
+            min-height: 90px;
+        }
+
+        .header-identity-block { display: flex; flex-direction: column; gap: 6px; min-width: 220px; flex-shrink: 0; }
+        .header-input-box {
+            background-color: var(--bg-field); border: 1px solid var(--border-color); color: white;
+            border-radius: 6px; padding: 6px 12px; font-size: 0.9rem; font-weight: 600; width: 100%;
+        }
+        .header-input-box:focus { outline: none; border-color: var(--accent-purple); box-shadow: 0 0 0 2px var(--accent-glow); }
+        .header-input-box.char-name { font-size: 1.05rem; font-weight: 700; border-color: rgba(123, 66, 246, 0.4); }
+
+        .header-toggle-wrapper {
+            background-color: var(--bg-field); border: 1px solid var(--border-color); border-radius: 8px;
+            padding: 10px 14px; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.2s; color: var(--text-muted); height: 100%; flex-shrink: 0;
+        }
+        .header-toggle-wrapper:hover {
+            color: white; border-color: var(--accent-purple); background-color: rgba(123, 66, 246, 0.1); box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .header-status-grid { display: flex; align-items: center; gap: 10px; width: 100%; overflow-x: auto; animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .stat-block-box {
+            background-color: var(--bg-field); border: 1px solid var(--border-color); border-radius: 8px;
+            padding: 6px 10px; min-width: 110px; flex: 1; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; text-align: center;
+        }
+        .stat-block-box.hp-box { border-top: 3px solid var(--color-hp); }
+        .stat-block-box.ea-box { border-top: 3px solid var(--color-ea); }
+        .stat-block-box.generic-status { border-top: 3px solid var(--accent-purple); }
+
+        .stat-box-label { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px; margin-bottom: 2px; }
+        .stat-box-values { display: flex; align-items: center; justify-content: center; gap: 2px; }
+        .stat-box-values input { background: transparent; border: none; color: white; font-weight: 700; font-size: 1rem; width: 40px; text-align: center; }
+        .stat-box-values input:focus { outline: none; }
+        .stat-box-values span.separator { color: var(--text-muted); font-weight: 600; }
+        
+        label, .form-label, label.text-muted, .form-label.text-muted { color: var(--text-main) !important; }
+
+        .attr-mod-pill { background-color: var(--accent-purple); color: white; font-size: 0.75rem; padding: 2px 6px; border-radius: 10px; margin-left: 4px; }
+
+        /* === CORPO DA FICHA === */
+        .sheet-body-layout { display: flex; flex: 1; gap: 15px; overflow: hidden; }
+        .sheet-sidebar { width: 250px; display: flex; flex-direction: column; gap: 15px; flex-shrink: 0; height: 100%; }
+
+        .sidebar-photo-card {
+            background-color: var(--bg-box); border: 2px solid var(--border-color); border-radius: 12px;
+            padding: 12px; height: 180px; display: flex; flex-direction: column; align-items: center;
+            justify-content: center; cursor: pointer; position: relative; overflow: hidden; transition: border-color 0.2s;
+        }
+        .sidebar-photo-card:hover { border-color: var(--accent-purple); }
+        .sidebar-photo-card img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
+        .photo-placeholder-text { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; text-align: center; }
+
+        .sidebar-menu-card {
+            background-color: var(--bg-box); border: 2px solid var(--border-color); border-radius: 12px;
+            padding: 12px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; overflow-y: auto;
+        }
+
+        .menu-nav-button {
+            display: flex; align-items: center; padding: 12px 16px; color: var(--text-muted); text-decoration: none;
+            font-weight: 600; font-size: 0.9rem; border-radius: 8px; transition: all 0.2s ease; margin-bottom: 4px;
+        }
+        .menu-nav-button:hover { color: white; background-color: rgba(255, 255, 255, 0.03); }
+        .menu-nav-button.active { color: white; background-color: var(--accent-purple); box-shadow: 0 4px 10px var(--accent-glow); }
+        .menu-nav-button i { margin-right: 12px; font-size: 1.1rem; }
+
+        .sheet-main-content {
+            flex: 1; background-color: var(--bg-box); border: 2px solid var(--border-color); border-radius: 12px;
+            padding: 24px; overflow-y: auto; height: 100%;
+        }
+
+        .tab-view-pane { display: none; }
+        .tab-view-pane.active { display: block; }
+
+        .content-block-title {
+            font-size: 1.1rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--border-color); padding-bottom: 10px; margin-bottom: 20px; color: var(--text-main);
+        }
+
+        /* === GRIDS E STATUS === */
+        .testes-grid-container { display: grid; grid-template-columns: 140px repeat(5, 1fr); grid-template-rows: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+        .resistencia-box-large {
+            background-color: var(--bg-field); border: 1px solid var(--border-color); border-radius: 12px; text-align: center;
+            padding: 15px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%;
+        }
+        .resistencia-box-large .r-label { font-size: 0.85rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
+        .resistencia-box-large input { background: transparent; border: none; color: white; border-radius: 6px; width: 100%; text-align: center; font-weight: bold; font-size: 1.8rem; }
+        .resistencia-box-large input:focus { outline: none; background: rgba(255,255,255,0.05); }
+
+        .res-box {
+            background-color: var(--bg-field); border: 1px solid var(--border-color); border-radius: 12px; text-align: center;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; padding: 15px;
+        }
+        .res-box .r-label { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; }
+        .res-box input { background: transparent; border: none; color: white; width: 100%; text-align: center; font-weight: bold; font-size: 1.8rem; }
+        .res-box input:focus { outline: none; background: rgba(255,255,255,0.05); }
+
+        .grid-iniciativa { grid-column: 1; grid-row: 1; border-top: 3px solid var(--accent-purple); }
+        .grid-atencao { grid-column: 1; grid-row: 2; border-top: 3px solid var(--color-ea); }
+        .grid-res-1 { grid-column: 2; grid-row: 1 / span 2; }
+        .grid-res-2 { grid-column: 3; grid-row: 1 / span 2; }
+        .grid-res-3 { grid-column: 4; grid-row: 1 / span 2; }
+        .grid-res-4 { grid-column: 5; grid-row: 1 / span 2; }
+        .grid-res-5 { grid-column: 6; grid-row: 1 / span 2; }
+
+        /* === PERÍCIAS === */
+        .skill-row { background-color: var(--bg-field); border: 1px solid var(--border-color); border-radius: 8px; padding: 6px 12px; display: flex; align-items: center; gap: 12px; transition: border-color 0.2s; margin-bottom: 6px; }
+        .skill-row:hover { border-color: var(--accent-purple); }
+        .skill-circle { background-color: var(--bg-box); border: 2px solid var(--border-color); color: white; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; flex-shrink: 0; }
+        .skill-name-attr { flex: 1; font-weight: 700; font-size: 0.85rem; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: baseline; gap: 6px; }
+        .skill-name-attr span { font-size: 0.65rem; color: var(--text-muted); font-weight: 800; background-color: var(--bg-box); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border-color); }
+        .skill-select { background-color: var(--bg-box); color: white; border: 1px solid var(--border-color); border-radius: 6px; padding: 6px 8px; font-size: 0.75rem; font-weight: 600; cursor: pointer; width: 100px; }
+        .skill-select:focus { outline: none; border-color: var(--accent-purple); }
+        .skill-mod-input { background-color: var(--bg-box); color: white; border: 1px solid var(--border-color); border-radius: 6px; width: 50px; text-align: center; padding: 5px; font-size: 0.85rem; font-weight: 600; }
+        .skill-mod-input:focus { outline: none; border-color: var(--accent-purple); }
+        .skill-mod-input::-webkit-outer-spin-button, .skill-mod-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .skill-mod-input[type=number] { appearance: textfield; -moz-appearance: textfield; }
+
+        /* === GHOST BUTTONS === */
+        .ghost-add-btn { background: transparent; border: 2px dashed var(--border-color); color: var(--text-muted); width: 100%; padding: 10px; border-radius: 8px; text-align: center; font-weight: 600; transition: all 0.2s ease; cursor: pointer; display: block; margin-top: 5px; margin-bottom: 15px;}
+        .ghost-add-btn:hover { border-color: var(--accent-purple); color: white; background: rgba(123, 66, 246, 0.1); }
+
+        #autosave-toast { position: fixed; bottom: 25px; right: 25px; background-color: var(--accent-purple); color: white; padding: 10px 20px; border-radius: 30px; font-size: 0.85rem; font-weight: 600; display: none; box-shadow: 0 4px 15px var(--accent-glow); z-index: 2000; }
+
+        /* === ESTILOS: DETALHES E CARDS HORIZONTAIS === */
+        .life-death-box { width: 24px; height: 24px; border: 2px solid var(--border-color); border-radius: 50%; cursor: pointer; transition: all 0.2s ease; }
+        .life-death-box.life-box.active { background-color: var(--color-ea); border-color: var(--color-ea); box-shadow: 0 0 8px rgba(16, 185, 129, 0.4); }
+        .life-death-box.death-box.active { background-color: var(--color-hp); border-color: var(--color-hp); box-shadow: 0 0 8px rgba(239, 68, 68, 0.4); }
+        
+        .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 10px; }
+        @media (max-width: 1200px) { .cards-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 768px) { .cards-grid { grid-template-columns: 1fr; } }
+
+        .card-item-box { background-color: var(--bg-field); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 6px; position: relative; }
+        .card-item-box:hover { border-color: var(--accent-purple); }
+        .btn-delete-card { position: absolute; top: 8px; right: 8px; background: transparent; border: none; color: var(--text-muted); font-size: 1rem; transition: color 0.2s; cursor: pointer; z-index: 10; }
+        .btn-delete-card:hover { color: var(--color-hp); }
+
+        .card-input { background: rgba(0,0,0,0.15); border: 1px solid transparent; color: white; font-size: 0.8rem; width: 100%; padding: 4px 8px; border-radius: 4px; }
+        .card-input:focus { border-color: var(--accent-purple); outline: none; background: rgba(0,0,0,0.3); }
+        .card-title-input { font-weight: 700; font-size: 0.95rem; color: var(--accent-purple-hover); margin-right: 20px; background: transparent; }
+        .card-textarea { resize: none; height: 60px; }
+    </style>
+</head>
+<body>
+
+    <div id="autosave-toast"><i class="bi bi-cloud-arrow-up-fill me-2"></i>Ficha Salva Automaticamente!</div>
+
+    <header class="sheet-header">
+        <div class="header-identity-block">
+            <input type="text" id="h_nome" class="header-input-box char-name" placeholder="Nome do Personagem" data-autosave>
+            <input type="text" id="h_origem" class="header-input-box" placeholder="Origem do Personagem" data-autosave>
+        </div>
+        
+        <div class="header-toggle-wrapper" onclick="toggleHeaderView()" title="Alternar entre Status Vitais e Atributos">
+            <i class="bi bi-arrow-left-right fs-5"></i>
+        </div>
+
+        <div id="header-view-vitals" class="header-status-grid" style="display: flex;">
+            <div class="stat-block-box hp-box">
+                <div class="stat-box-label">Vida (PV)</div>
+                <div class="stat-box-values">
+                    <input type="number" id="h_pv_at" placeholder="0" data-autosave>
+                    <span class="separator">/</span>
+                    <input type="number" id="h_pv_max" placeholder="0" data-autosave>
+                </div>
+            </div>
+            <div class="stat-block-box ea-box">
+                <div class="stat-box-label">Energia (EA)</div>
+                <div class="stat-box-values">
+                    <input type="number" id="h_ea_at" placeholder="0" data-autosave>
+                    <span class="separator">/</span>
+                    <input type="number" id="h_ea_max" placeholder="0" data-autosave>
+                </div>
+            </div>
+            <div class="stat-block-box generic-status">
+                <div class="stat-box-label">Nível</div>
+                <div class="stat-box-values">
+                    <input type="number" id="h_status_nivel" value="1" data-autosave style="width:60px;">
+                </div>
+            </div>
+            <div class="stat-block-box generic-status">
+                <div class="stat-box-label">Defesa</div>
+                <div class="stat-box-values">
+                    <input type="number" id="h_status_def" placeholder="0" data-autosave style="width:60px;">
+                </div>
+            </div>
+            <div class="stat-block-box generic-status">
+                <div class="stat-box-label">RD</div>
+                <div class="stat-box-values">
+                    <input type="number" id="h_status_rd" placeholder="0" data-autosave style="width:60px;">
+                </div>
+            </div>
+            <div class="stat-block-box generic-status">
+                <div class="stat-box-label">Desloc.</div>
+                <div class="stat-box-values">
+                    <input type="number" id="h_status_desloc" placeholder="9" data-autosave style="width:60px;">
+                </div>
+            </div>
+        </div>
+
+        <div id="header-view-attributes" class="header-status-grid" style="display: none;">
+            <div class="stat-block-box generic-status"><div class="stat-box-label">Força</div><div class="stat-box-values"><input type="number" id="a_for" value="10" data-autosave style="width:40px;"><span id="m_for" class="attr-mod-pill">+0</span></div></div>
+            <div class="stat-block-box generic-status"><div class="stat-box-label">Destreza</div><div class="stat-box-values"><input type="number" id="a_des" value="10" data-autosave style="width:40px;"><span id="m_des" class="attr-mod-pill">+0</span></div></div>
+            <div class="stat-block-box generic-status"><div class="stat-box-label">Constituição</div><div class="stat-box-values"><input type="number" id="a_con" value="10" data-autosave style="width:40px;"><span id="m_con" class="attr-mod-pill">+0</span></div></div>
+            <div class="stat-block-box generic-status"><div class="stat-box-label">Inteligência</div><div class="stat-box-values"><input type="number" id="a_int" value="10" data-autosave style="width:40px;"><span id="m_int" class="attr-mod-pill">+0</span></div></div>
+            <div class="stat-block-box generic-status"><div class="stat-box-label">Sabedoria</div><div class="stat-box-values"><input type="number" id="a_sab" value="10" data-autosave style="width:40px;"><span id="m_sab" class="attr-mod-pill">+0</span></div></div>
+            <div class="stat-block-box generic-status"><div class="stat-box-label">Presença</div><div class="stat-box-values"><input type="number" id="a_pre" value="10" data-autosave style="width:40px;"><span id="m_pre" class="attr-mod-pill">+0</span></div></div>
+        </div>
+
+        <div id="header-view-aptidoes" class="header-status-grid" style="display: none;">
+            <div class="stat-block-box generic-status"><div class="stat-box-label">Aptidão em Aura</div><div class="stat-box-values"><input type="number" id="h_apt_aura" value="0" data-autosave style="width:60px;"></div></div>
+            <div class="stat-block-box generic-status"><div class="stat-box-label">Aptidão em Controle e Leitura</div><div class="stat-box-values"><input type="number" id="h_apt_controle" value="0" data-autosave style="width:60px;"></div></div>
+            <div class="stat-block-box generic-status"><div class="stat-box-label">Aptidão em Barreira</div><div class="stat-box-values"><input type="number" id="h_apt_barreira" value="0" data-autosave style="width:60px;"></div></div>
+            <div class="stat-block-box generic-status"><div class="stat-box-label">Aptidão em Domínio</div><div class="stat-box-values"><input type="number" id="h_apt_dominio" value="0" data-autosave style="width:60px;"></div></div>
+            <div class="stat-block-box generic-status"><div class="stat-box-label">Aptidão em Energia Reversa</div><div class="stat-box-values"><input type="number" id="h_apt_energia" value="0" data-autosave style="width:60px;"></div></div>
+        </div>
+    </header>
+
+    <div class="sheet-body-layout">
+        <aside class="sheet-sidebar">
+            <div class="sidebar-photo-card" onclick="document.getElementById('file_avatar_loader').click()">
+                <img id="view_avatar_img" src="" style="display:none;">
+                <div id="avatar_placeholder" class="photo-placeholder-text"><i class="bi bi-image-fill d-block fs-2 mb-2"></i> Foto do Personagem</div>
+                <input type="file" id="file_avatar_loader" accept="image/*" class="d-none">
+            </div>
+
+            <div class="sidebar-menu-card">
+                <div class="d-flex flex-column">
+                    <a href="#" class="menu-nav-button active" data-target="pane-caracteristicas">
+                        <i class="bi bi-person-lines-fill"></i> Detalhes & Origem
+                    </a>
+                    <a href="#" class="menu-nav-button" data-target="pane-tecnicas">
+                        <i class="bi bi-stars"></i> Habilidades & Técnicas
+                    </a>
+                    <a href="#" class="menu-nav-button" data-target="pane-invocacoes">
+                        <i class="bi bi-fire"></i> Invocações
+                    </a>
+                    <a href="#" class="menu-nav-button" data-target="pane-pericias">
+                        <i class="bi bi-ui-checks-grid"></i> Perícias e Testes
+                    </a>
+                    <a href="#" class="menu-nav-button" data-target="pane-ataques">
+                        <i class="bi bi-crosshair"></i> Ataques & Ações
+                    </a>
+                    <a href="#" class="menu-nav-button" data-target="pane-inventario">
+                        <i class="bi bi-bag-fill"></i> Inventário Mochila
+                    </a>
+                </div>
+                <button class="btn btn-sm btn-outline-danger w-100 py-2 mt-4" data-bs-toggle="modal" data-bs-target="#modalClearCache">
+                    <i class="bi bi-trash3-fill me-2"></i>Limpar Ficha
+                </button>
+            </div>
+        </aside>
+
+        <main class="sheet-main-content">
+
+            <div id="pane-caracteristicas" class="tab-view-pane active">
+                <div class="content-block-title">Detalhes do Personagem</div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small fw-bold">Nome do Jogador</label>
+                        <input type="text" id="det_jogador" class="form-control header-input-box mb-2" data-autosave>
+                        <label class="form-label text-muted small fw-bold">Campanha</label>
+                        <input type="text" id="det_campanha" class="form-control header-input-box mb-2" data-autosave>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small fw-bold">Especialização</label>
+                        <input type="text" id="det_especializacao" class="form-control header-input-box mb-2" data-autosave>
+                        <label class="form-label text-muted small fw-bold">Técnica</label>
+                        <input type="text" id="det_tecnica" class="form-control header-input-box mb-2" data-autosave>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small fw-bold">Grau</label>
+                        <input type="text" id="det_grau" class="form-control header-input-box mb-2" data-autosave>
+                        <label class="form-label text-muted small fw-bold">Experiência</label>
+                        <input type="text" id="det_experiencia" class="form-control header-input-box mb-2" data-autosave>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4 align-items-end">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-bold d-block">Testes de Vida ou Morte</label>
+                        <div class="d-flex align-items-center gap-3 bg-dark p-2 rounded border border-secondary" style="width: max-content;">
+                            <div class="d-flex gap-2" title="Sucessos (Vida)">
+                                <div class="life-death-box life-box" id="life_1" onclick="toggleLifeDeath(this)"></div>
+                                <div class="life-death-box life-box" id="life_2" onclick="toggleLifeDeath(this)"></div>
+                                <div class="life-death-box life-box" id="life_3" onclick="toggleLifeDeath(this)"></div>
+                            </div>
+                            <span class="text-muted fw-bold fs-5">|</span>
+                            <div class="d-flex gap-2" title="Falhas (Morte)">
+                                <div class="life-death-box death-box" id="death_1" onclick="toggleLifeDeath(this)"></div>
+                                <div class="life-death-box death-box" id="death_2" onclick="toggleLifeDeath(this)"></div>
+                                <div class="life-death-box death-box" id="death_3" onclick="toggleLifeDeath(this)"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-bold">Dados de Vida</label>
+                        <input type="text" id="det_dados_vida" class="form-control header-input-box" data-autosave placeholder="Ex: 3d10">
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small fw-bold">Idade</label>
+                        <input type="text" id="det_idade" class="form-control header-input-box mb-2" data-autosave>
+                        <label class="form-label text-muted small fw-bold">Altura</label>
+                        <input type="text" id="det_altura" class="form-control header-input-box mb-2" data-autosave>
+                        <label class="form-label text-muted small fw-bold">Peso</label>
+                        <input type="text" id="det_peso" class="form-control header-input-box mb-2" data-autosave>
+                        <label class="form-label text-muted small fw-bold">Gênero</label>
+                        <input type="text" id="det_genero" class="form-control header-input-box mb-2" data-autosave>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small fw-bold">Cabelos</label>
+                        <input type="text" id="det_cabelos" class="form-control header-input-box mb-2" data-autosave>
+                        <label class="form-label text-muted small fw-bold">Olhos</label>
+                        <input type="text" id="det_olhos" class="form-control header-input-box mb-2" data-autosave>
+                        <label class="form-label text-muted small fw-bold">Pele</label>
+                        <input type="text" id="det_pele" class="form-control header-input-box mb-2" data-autosave>
+                        <label class="form-label text-muted small fw-bold">Roupas</label>
+                        <input type="text" id="det_roupas" class="form-control header-input-box mb-2" data-autosave>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small fw-bold">Marca</label>
+                        <input type="text" id="det_marca" class="form-control header-input-box mb-2" data-autosave>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-12">
+                        <label class="form-label text-muted small fw-bold">Traços de Personalidade</label>
+                        <textarea id="det_tracos_personalidade" class="form-control header-input-box" rows="2" data-autosave></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-muted small fw-bold">Ideais</label>
+                        <textarea id="det_ideais" class="form-control header-input-box" rows="2" data-autosave></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-muted small fw-bold">Ligações</label>
+                        <textarea id="det_ligacoes" class="form-control header-input-box" rows="2" data-autosave></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-muted small fw-bold">Complicações</label>
+                        <textarea id="det_complicacoes" class="form-control header-input-box" rows="2" data-autosave></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label text-muted small fw-bold">Domínio Inato</label>
+                        <textarea id="det_dominio_inato" class="form-control header-input-box" rows="2" data-autosave></textarea>
+                    </div>
+                </div>
+
+                <div class="mb-5">
+                    <label class="form-label text-muted small fw-bold">Anotações (Detalhes)</label>
+                    <textarea id="det_anotacoes" class="form-control header-input-box" rows="3" placeholder="Suas anotações gerais sobre os detalhes e lore..." data-autosave></textarea>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary" style="cursor: pointer;" data-bs-toggle="collapse" data-bs-target="#collapseCaracteristicas">
+                    <div class="fs-5 fw-bold text-uppercase m-0 p-0">Características (Origem/Especialização)</div>
+                    <i class="bi bi-arrows-collapse text-muted fs-5"></i>
+                </div>
+                <div class="collapse show mb-4" id="collapseCaracteristicas">
+                    <div class="cards-grid" id="caracteristicas-rows-target"></div>
+                    <button class="ghost-add-btn" onclick="addCaracteristicaCard()">+ Adicionar Característica</button>
+                </div>
+            </div>
+
+            <div id="pane-tecnicas" class="tab-view-pane">
+                <div class="content-block-title">Habilidades & Técnicas</div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary" style="cursor: pointer;" data-bs-toggle="collapse" data-bs-target="#collapseTecnicas">
+                    <div class="fs-6 fw-bold text-uppercase m-0 p-0 text-info">Técnicas Amaldiçoadas</div>
+                    <i class="bi bi-arrows-collapse text-muted"></i>
+                </div>
+                <div class="collapse show mb-4" id="collapseTecnicas">
+                    <div class="cards-grid" id="tecnicas-rows-target"></div>
+                    <button class="ghost-add-btn" onclick="addTecnicaCard()">+ Adicionar Técnica</button>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary" style="cursor: pointer;" data-bs-toggle="collapse" data-bs-target="#collapseFeiticos">
+                    <div class="fs-6 fw-bold text-uppercase m-0 p-0 text-info">Feitiços (Fórmulas)</div>
+                    <i class="bi bi-arrows-collapse text-muted"></i>
+                </div>
+                <div class="collapse show mb-4" id="collapseFeiticos">
+                    <div class="cards-grid" id="feiticos-rows-target"></div>
+                    <button class="ghost-add-btn" onclick="addFeiticoCard()">+ Adicionar Feitiço</button>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary" style="cursor: pointer;" data-bs-toggle="collapse" data-bs-target="#collapseHabilidades">
+                    <div class="fs-6 fw-bold text-uppercase m-0 p-0 text-warning">Habilidades (Especialização)</div>
+                    <i class="bi bi-arrows-collapse text-muted"></i>
+                </div>
+                <div class="collapse show mb-4" id="collapseHabilidades">
+                    <div class="cards-grid" id="habilidades-rows-target"></div>
+                    <button class="ghost-add-btn" onclick="addHabilidadeCard()">+ Adicionar Habilidade</button>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary" style="cursor: pointer;" data-bs-toggle="collapse" data-bs-target="#collapseTalentos">
+                    <div class="fs-6 fw-bold text-uppercase m-0 p-0 text-warning">Talentos Gerais</div>
+                    <i class="bi bi-arrows-collapse text-muted"></i>
+                </div>
+                <div class="collapse show mb-4" id="collapseTalentos">
+                    <div class="cards-grid" id="talentos-rows-target"></div>
+                    <button class="ghost-add-btn" onclick="addTalentoCard()">+ Adicionar Talento</button>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary" style="cursor: pointer;" data-bs-toggle="collapse" data-bs-target="#collapseAptidoes">
+                    <div class="fs-6 fw-bold text-uppercase m-0 p-0 text-success">Aptidões Amaldiçoadas</div>
+                    <i class="bi bi-arrows-collapse text-muted"></i>
+                </div>
+                <div class="collapse show mb-4" id="collapseAptidoes">
+                    <div class="cards-grid" id="aptidoes-rows-target"></div>
+                    <button class="ghost-add-btn" onclick="addAptidaoCard()">+ Adicionar Aptidão</button>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary" style="cursor: pointer;" data-bs-toggle="collapse" data-bs-target="#collapseRestricoes">
+                    <div class="fs-6 fw-bold text-uppercase m-0 p-0 text-danger">Restrições</div>
+                    <i class="bi bi-arrows-collapse text-muted"></i>
+                </div>
+                <div class="collapse show mb-4" id="collapseRestricoes">
+                    <div class="cards-grid" id="restricoes-rows-target"></div>
+                    <button class="ghost-add-btn" onclick="addRestricaoCard()">+ Adicionar Restrição</button>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary" style="cursor: pointer;" data-bs-toggle="collapse" data-bs-target="#collapseDominio">
+                    <div class="fs-6 fw-bold text-uppercase m-0 p-0 text-danger">Expansão de Domínio & Máxima</div>
+                    <i class="bi bi-arrows-collapse text-muted"></i>
+                </div>
+                <div class="collapse show mb-4" id="collapseDominio">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small fw-bold">Nome da Expansão de Domínio</label>
+                            <input type="text" id="t_dom_nome" class="form-control header-input-box mb-3" data-autosave>
+                            <label class="form-label text-muted small fw-bold">Efeito Técnico / Condições</label>
+                            <textarea id="t_dom_desc" class="form-control header-input-box" rows="5" data-autosave></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted small fw-bold">Nome da Técnica Máxima</label>
+                            <input type="text" id="t_max_nome" class="form-control header-input-box mb-3" data-autosave>
+                            <label class="form-label text-muted small fw-bold">Efeito Devastador</label>
+                            <textarea id="t_max_desc" class="form-control header-input-box" rows="5" data-autosave></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="pane-invocacoes" class="tab-view-pane">
+                <div class="content-block-title">Invocações</div>
+                <div class="mb-4 text-muted small">Lista de invocações registradas. Todos os campos são texto.</div>
+                <div id="invocacoes-rows-target" class="cards-grid"></div>
+                <button class="ghost-add-btn" onclick="addInvocacaoCard()">+ Adicionar Invocação</button>
+            </div>
+
+            <div id="pane-pericias" class="tab-view-pane">
+                <div class="testes-grid-container">
+                    <div class="resistencia-box-large grid-iniciativa"><span class="r-label">Iniciativa</span><input type="number" id="status_iniciativa" data-autosave value="0"></div>
+                    <div class="resistencia-box-large grid-atencao"><span class="r-label">Atenção</span><input type="number" id="status_atencao" data-autosave value="10"></div>
+                    <div class="res-box grid-res-1"><span class="r-label">Astúcia<br><small class="text-white">Teste de Resistência</small></span><input type="number" id="res_ast" data-autosave value="0"></div>
+                    <div class="res-box grid-res-2"><span class="r-label">Fortitude<br><small class="text-white">Teste de Resistência</small></span><input type="number" id="res_for" data-autosave value="0"></div>
+                    <div class="res-box grid-res-3"><span class="r-label">Integridade<br><small class="text-white">Teste de Resistência</small></span><input type="number" id="res_int" data-autosave value="0"></div>
+                    <div class="res-box grid-res-4"><span class="r-label">Reflexos<br><small class="text-white">Teste de Resistência</small></span><input type="number" id="res_ref" data-autosave value="0"></div>
+                    <div class="res-box grid-res-5"><span class="r-label">Vontade<br><small class="text-white">Teste de Resistência</small></span><input type="number" id="res_von" data-autosave value="0"></div>
+                </div>
+
+                <div class="content-block-title">Perícias</div>
+                <div class="mb-3 text-muted small">Bônus de Treinamento: <span id="training-bonus-label">+2</span> | Bônus de Maestria: <span id="mastery-bonus-label">+3</span></div>
+                <div class="row gx-3 gy-1 mb-4" id="skills-list-wrapper"></div>
+
+                <div class="content-block-title">Anotações</div>
+                <textarea id="pericias_anotacoes" class="form-control header-input-box" rows="4" placeholder="Suas anotações gerais de habilidades..." data-autosave></textarea>
+            </div>
+
+            <div id="pane-ataques" class="tab-view-pane">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="fs-5 fw-bold text-uppercase">Ações de Ataque Cadastradas</div>
+                </div>
+                <table class="table table-dark align-middle mb-1">
+                    <thead>
+                        <tr style="font-size:0.8rem; color:var(--text-muted);">
+                            <th>Arma</th><th>Dano</th><th>Crítico</th><th>Propriedades</th><th>Espaços</th><th>Custo</th><th>Grupo</th><th style="width:50px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="attack-rows-target"></tbody>
+                </table>
+                <button class="ghost-add-btn" onclick="addAttackRow()">+ Adicionar Linha</button>
+            </div>
+
+            <div id="pane-inventario" class="tab-view-pane">
+                <div class="content-block-title mb-3">Mochila e Slots de Carga</div>
+                <table class="table table-dark mb-1">
+                    <thead>
+                        <tr style="font-size:0.8rem; color:var(--text-muted);">
+                            <th>Nome</th><th>Descrição</th><th style="width: 90px;">Quantidade</th><th style="width: 90px;">Peso</th><th style="width: 90px;">Preço</th><th style="width:50px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventory-rows-target"></tbody>
+                </table>
+                <button class="ghost-add-btn" onclick="addInventoryRow()">+ Adicionar Item</button>
+            </div>
+
+        </main>
+    </div>
+
+    <div class="modal fade" id="modalClearCache" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark border-danger text-white">
+                <div class="modal-header">
+                    <h5 class="modal-title text-danger">Apagar dados da ficha?</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-toggle="modal"></button>
+                </div>
+                <div class="modal-body text-muted">Isso limpará completamente o cache local (localStorage) do seu navegador para este personagem.</div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-toggle="modal">Cancelar</button>
+                    <button type="button" class="btn btn-danger" onclick="executeHardReset()">Sim, Limpar Tudo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const skillDatabase = [
+            {n: "Atletismo", a: "FOR"}, {n: "Acrobacia", a: "DES"}, {n: "Furtividade", a: "DES"},
+            {n: "Prestidigitação", a: "DES"}, {n: "Feitiçaria", a: "INT"}, {n: "História", a: "INT"},
+            {n: "Investigação", a: "INT"}, {n: "Ofício (__)", a: "INT"}, {n: "Ofício (__)", a: "INT"},
+            {n: "Ofício (__)", a: "INT"}, {n: "Tecnologia", a: "INT"}, {n: "Teologia", a: "INT"},
+            {n: "Direção", a: "SAB"}, {n: "Intuição", a: "SAB"}, {n: "Medicina", a: "SAB"},
+            {n: "Ocultismo", a: "SAB"}, {n: "Percepção", a: "SAB"}, {n: "Sobrevivência", a: "SAB"},
+            {n: "Enganação", a: "PRE"}, {n: "Intimidação", a: "PRE"}, {n: "Performance", a: "PRE"},
+            {n: "Persuasão", a: "PRE"}
+        ];
+
+        // Novos arrays adicionados para separar cada categoria exigida
+        let stateArrays = { 
+            ataques: [], inventario: [], caracteristicas: [], 
+            tecnicas: [], feiticos: [], habilidades: [], talentos: [], aptidoes: [], restricoes: [], invocacoes: [],
+            avatarBase64: "" 
+        };
+
+        document.addEventListener("DOMContentLoaded", () => {
+            initNavigation(); buildSkillsUI(); setupAutosave(); loadSheetCache(); initAvatarHandler();
+        });
+
+        function toggleHeaderView() {
+            const pane = document.querySelector(".tab-view-pane.active");
+            const paneId = pane?.id;
+            const views = ["vitals", "attributes"];
+            if (paneId === "pane-tecnicas") views.push("aptidoes");
+            const current = getCurrentHeaderView();
+            const currentIndex = views.indexOf(current) >= 0 ? views.indexOf(current) : 0;
+            const next = views[(currentIndex + 1) % views.length];
+            setActiveHeaderView(next);
+        }
+
+        function initNavigation() {
+            document.querySelectorAll(".menu-nav-button").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    document.querySelectorAll(".menu-nav-button").forEach(b => b.classList.remove("active"));
+                    document.querySelectorAll(".tab-view-pane").forEach(p => p.classList.remove("active"));
+                    btn.classList.add("active");
+                    const targetPane = document.getElementById(btn.getAttribute("data-target"));
+                    targetPane.classList.add("active");
+                    updateHeaderForPane(targetPane.id);
+                });
+            });
+        }
+
+        function setActiveHeaderView(viewName) {
+            const vitals = document.getElementById('header-view-vitals');
+            const attrs = document.getElementById('header-view-attributes');
+            const aptidoes = document.getElementById('header-view-aptidoes');
+            vitals.style.display = 'none';
+            attrs.style.display = 'none';
+            aptidoes.style.display = 'none';
+            if (viewName === 'attributes') attrs.style.display = 'flex';
+            else if (viewName === 'aptidoes') aptidoes.style.display = 'flex';
+            else vitals.style.display = 'flex';
+        }
+
+        function getCurrentHeaderView() {
+            const vitals = document.getElementById('header-view-vitals');
+            const attrs = document.getElementById('header-view-attributes');
+            const aptidoes = document.getElementById('header-view-aptidoes');
+            if (aptidoes.style.display === 'flex') return 'aptidoes';
+            if (attrs.style.display === 'flex') return 'attributes';
+            return 'vitals';
+        }
+
+        function updateHeaderForPane(paneId) {
+            if (paneId === 'pane-tecnicas') {
+                setActiveHeaderView('aptidoes');
+            } else if (getCurrentHeaderView() === 'aptidoes') {
+                setActiveHeaderView('vitals');
+            }
+        }
+
+        function getCharacterLevel() { return parseInt(document.getElementById('h_status_nivel').value) || 1; }
+        function getTrainingBonus(level = getCharacterLevel()) {
+            let bonus = 2;
+            if (level >= 5) bonus += 1;
+            if (level >= 9) bonus += 1;
+            if (level >= 13) bonus += 1;
+            if (level >= 17) bonus += 1;
+            return bonus;
+        }
+        function getMasteryBonus(level = getCharacterLevel()) { return Math.floor(getTrainingBonus(level) * 1.5); }
+        function getTrainingLabel(value, label) { return `${label} (+${value})`; }
+
+        function updateSkillTrainingOptions() {
+            const trainingBonus = getTrainingBonus();
+            const masteryBonus = getMasteryBonus();
+            const trainingLabel = getTrainingLabel(trainingBonus, 'Treinado');
+            const masteryLabel = getTrainingLabel(masteryBonus, 'Maestria');
+            const trainingText = document.getElementById('training-bonus-label');
+            const masteryText = document.getElementById('mastery-bonus-label');
+            if (trainingText) trainingText.innerText = `+${trainingBonus}`;
+            if (masteryText) masteryText.innerText = `+${masteryBonus}`;
+
+            document.querySelectorAll('.skill-select').forEach(select => {
+                const selectedType = select.querySelector('option:checked')?.dataset.trainingType || 'none';
+                const options = select.querySelectorAll('option');
+                if (options[1]) {
+                    options[1].value = trainingBonus;
+                    options[1].textContent = trainingLabel;
+                    options[1].dataset.trainingType = 'trained';
+                }
+                if (options[2]) {
+                    options[2].value = masteryBonus;
+                    options[2].textContent = masteryLabel;
+                    options[2].dataset.trainingType = 'mastery';
+                }
+                const selectedOption = select.querySelector(`option[data-training-type="${selectedType}"]`);
+                if (selectedOption) selectedOption.selected = true;
+            });
+        }
+
+        function buildSkillsUI() {
+            const wrapper = document.getElementById('skills-list-wrapper');
+            if (!wrapper) return;
+            const trainingBonus = getTrainingBonus();
+            const masteryBonus = getMasteryBonus();
+            let html = '';
+            skillDatabase.forEach((sk, idx) => {
+                html += `
+                    <div class="col-12 col-md-6">
+                        <div class="skill-row">
+                            <div class="skill-circle" id="total_sk_${idx}">0</div>
+                            <div class="skill-name-attr" title="${sk.n}">${sk.n} <span>${sk.a}</span></div>
+                            <select id="lvl_sk_${idx}" data-autosave class="skill-select" onchange="recalcSkill(${idx}); commitCache();">
+                                <option value="0" data-training-type="none">Nenhum</option>
+                                <option value="${trainingBonus}" data-training-type="trained">${getTrainingLabel(trainingBonus, 'Treinado')}</option>
+                                <option value="${masteryBonus}" data-training-type="mastery">${getTrainingLabel(masteryBonus, 'Maestria')}</option>
+                            </select>
+                            <input type="number" id="mod_sk_${idx}" data-autosave class="skill-mod-input" value="0" onchange="recalcSkill(${idx}); commitCache();" oninput="recalcSkill(${idx})">
+                        </div>
+                    </div>
+                `;
+            });
+            wrapper.innerHTML = html;
+        }
+
+        function recalcSkill(idx) {
+            const sk = skillDatabase[idx];
+            const attrKey = sk.a.toLowerCase();
+            const attrBaseVal = parseInt(document.getElementById(`a_${attrKey}`).value) || 0;
+            const attrMod = Math.floor((attrBaseVal - 10) / 2);
+            const lvlVal = parseInt(document.getElementById(`lvl_sk_${idx}`).value) || 0;
+            const otherMod = parseInt(document.getElementById(`mod_sk_${idx}`).value) || 0;
+            document.getElementById(`total_sk_${idx}`).innerText = attrMod + lvlVal + otherMod;
+        }
+
+        function recalcAllSkills() { skillDatabase.forEach((_, idx) => recalcSkill(idx)); }
+
+        function setupAutosave() {
+            document.addEventListener("change", (e) => { if(e.target.hasAttribute("data-autosave")) commitCache(); });
+            document.addEventListener("keyup", debounce(() => { commitCache(); }, 750));
+            ["a_for", "a_des", "a_con", "a_int", "a_sab", "a_pre"].forEach(id => {
+                document.getElementById(id).addEventListener("input", calcModifiers);
+            });
+            document.getElementById('h_status_nivel').addEventListener('input', () => {
+                updateSkillTrainingOptions();
+                recalcAllSkills();
+            });
+        }
+
+        function calcModifiers() {
+            ["for", "des", "con", "int", "sab", "pre"].forEach(k => {
+                const val = parseInt(document.getElementById(`a_${k}`).value) || 0;
+                const mod = Math.floor((val - 10) / 2);
+                document.getElementById(`m_${k}`).innerText = mod >= 0 ? `+${mod}` : mod;
+            });
+            recalcAllSkills();
+        }
+
+        function commitCache() {
+            document.querySelectorAll("[data-autosave]").forEach(field => {
+                if(field.type === "checkbox") localStorage.setItem(field.id, field.checked);
+                else localStorage.setItem(field.id, field.value);
+            });
+            localStorage.setItem("sheet_jjk_v5", JSON.stringify(stateArrays)); // Nome do cache atualizado para evitar conflitos
+            const toast = document.getElementById("autosave-toast");
+            toast.style.display = "block";
+            setTimeout(() => { toast.style.display = "none"; }, 1000);
+        }
+
+        function loadSheetCache() {
+            document.querySelectorAll("[data-autosave]").forEach(field => {
+                const val = localStorage.getItem(field.id);
+                if(val !== null) {
+                    if(field.type === "checkbox") field.checked = (val === "true");
+                    else field.value = val;
+                }
+            });
+
+            const complex = localStorage.getItem("sheet_jjk_v5");
+            if(complex) {
+                stateArrays = JSON.parse(complex);
+                if(stateArrays.avatarBase64) {
+                    document.getElementById("view_avatar_img").src = stateArrays.avatarBase64;
+                    document.getElementById("view_avatar_img").style.display = "block";
+                    document.getElementById("avatar_placeholder").style.display = "none";
+                }
+            }
+
+            calcModifiers();
+            updateSkillTrainingOptions();
+            const activePane = document.querySelector('.tab-view-pane.active');
+            if (activePane) updateHeaderForPane(activePane.id);
+            renderAttacks();
+            renderInventory();
+            loadLifeDeathStates();
+            
+            // Novos Renders
+            renderCaracteristicas();
+            renderTecnicas();
+            renderFeiticos();
+            renderHabilidades();
+            renderTalentos();
+            renderAptidoes();
+            renderRestricoes();
+            renderInvocacoes();
+        }
+
+        function initAvatarHandler() {
+            document.getElementById("file_avatar_loader").addEventListener("change", function() {
+                const file = this.files[0];
+                if(file) {
+                    const reader = new FileReader();
+                    reader.onload = function(evt) {
+                        document.getElementById("view_avatar_img").src = evt.target.result;
+                        document.getElementById("view_avatar_img").style.display = "block";
+                        document.getElementById("avatar_placeholder").style.display = "none";
+                        stateArrays.avatarBase64 = evt.target.result;
+                        commitCache();
+                    }
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        // === LISTAS E ARRAYS GENÉRICOS (CARDS) ===
+        // 1. CARACTERÍSTICAS
+        function addCaracteristicaCard() { if(!stateArrays.caracteristicas) stateArrays.caracteristicas = []; stateArrays.caracteristicas.push({nome: "", desc: ""}); renderCaracteristicas(); commitCache(); }
+        function removeCaracteristicaCard(idx) { stateArrays.caracteristicas.splice(idx, 1); renderCaracteristicas(); commitCache(); }
+        function syncCaracteristica(idx, field, val) { stateArrays.caracteristicas[idx][field] = val; commitCache(); }
+        function renderCaracteristicas() {
+            const target = document.getElementById("caracteristicas-rows-target"); target.innerHTML = "";
+            if(!stateArrays.caracteristicas) stateArrays.caracteristicas = [];
+            stateArrays.caracteristicas.forEach((c, idx) => {
+                target.innerHTML += `
+                    <div class="card-item-box">
+                        <button class="btn-delete-card" onclick="removeCaracteristicaCard(${idx})"><i class="bi bi-x-lg"></i></button>
+                        <input type="text" class="card-input card-title-input mb-1" value="${c.nome}" placeholder="Nome da Característica" onchange="syncCaracteristica(${idx}, 'nome', this.value)">
+                        <textarea class="card-input card-textarea" placeholder="Descrição da Propriedade" onchange="syncCaracteristica(${idx}, 'desc', this.value)">${c.desc}</textarea>
+                    </div>`;
+            });
+        }
+
+        // 2. TÉCNICAS
+        function addTecnicaCard() { if(!stateArrays.tecnicas) stateArrays.tecnicas = []; stateArrays.tecnicas.push({nome: "", desc: ""}); renderTecnicas(); commitCache(); }
+        function removeTecnicaCard(idx) { stateArrays.tecnicas.splice(idx, 1); renderTecnicas(); commitCache(); }
+        function syncTecnica(idx, field, val) { stateArrays.tecnicas[idx][field] = val; commitCache(); }
+        function renderTecnicas() {
+            const target = document.getElementById("tecnicas-rows-target"); target.innerHTML = "";
+            if(!stateArrays.tecnicas) stateArrays.tecnicas = [];
+            stateArrays.tecnicas.forEach((t, idx) => {
+                target.innerHTML += `
+                    <div class="card-item-box border-info">
+                        <button class="btn-delete-card" onclick="removeTecnicaCard(${idx})"><i class="bi bi-x-lg"></i></button>
+                        <input type="text" class="card-input card-title-input mb-1 text-info" value="${t.nome}" placeholder="Nome da Técnica" onchange="syncTecnica(${idx}, 'nome', this.value)">
+                        <textarea class="card-input card-textarea" placeholder="Conceito Estabelecido" onchange="syncTecnica(${idx}, 'desc', this.value)">${t.desc}</textarea>
+                    </div>`;
+            });
+        }
+
+        // 3. FEITIÇOS (Herdou a complexidade)
+        function addFeiticoCard() { if(!stateArrays.feiticos) stateArrays.feiticos = []; stateArrays.feiticos.push({nome: "", nivel: 1, conjuracao: "", alvo: "", duracao: "", descricao: ""}); renderFeiticos(); commitCache(); }
+        function removeFeiticoCard(idx) { stateArrays.feiticos.splice(idx, 1); renderFeiticos(); commitCache(); }
+        function syncFeitico(idx, field, val) { stateArrays.feiticos[idx][field] = val; commitCache(); }
+        function renderFeiticos() {
+            const target = document.getElementById("feiticos-rows-target"); target.innerHTML = "";
+            if(!stateArrays.feiticos) stateArrays.feiticos = [];
+            stateArrays.feiticos.forEach((f, idx) => {
+                target.innerHTML += `
+                    <div class="card-item-box border-info">
+                        <button class="btn-delete-card" onclick="removeFeiticoCard(${idx})"><i class="bi bi-x-lg"></i></button>
+                        <input type="text" class="card-input card-title-input mb-1 text-info" value="${f.nome}" placeholder="Nome do Feitiço" onchange="syncFeitico(${idx}, 'nome', this.value)">
+                        <div class="row g-2 mb-2">
+                            <div class="col-6"><label class="form-label text-muted small mb-1">Nível</label><input type="number" min="0" class="card-input" value="${f.nivel}" onchange="syncFeitico(${idx}, 'nivel', this.value)"></div>
+                            <div class="col-6"><label class="form-label text-muted small mb-1">Conjuração</label><input type="text" class="card-input" value="${f.conjuracao}" placeholder="Ex: Ação" onchange="syncFeitico(${idx}, 'conjuracao', this.value)"></div>
+                            <div class="col-6"><label class="form-label text-muted small mb-1">Alvo</label><input type="text" class="card-input" value="${f.alvo}" placeholder="Ex: Inimigo" onchange="syncFeitico(${idx}, 'alvo', this.value)"></div>
+                            <div class="col-6"><label class="form-label text-muted small mb-1">Duração</label><input type="text" class="card-input" value="${f.duracao}" placeholder="Ex: Instantâneo" onchange="syncFeitico(${idx}, 'duracao', this.value)"></div>
+                        </div>
+                        <label class="form-label text-muted small mb-1">Efeito da Fórmula</label>
+                        <textarea class="card-input card-textarea" placeholder="Efeito da Técnica Liberada..." onchange="syncFeitico(${idx}, 'descricao', this.value)">${f.descricao}</textarea>
+                    </div>`;
+            });
+        }
+
+        // 4. HABILIDADES
+        function addHabilidadeCard() { if(!stateArrays.habilidades) stateArrays.habilidades = []; stateArrays.habilidades.push({nome: "", desc: ""}); renderHabilidades(); commitCache(); }
+        function removeHabilidadeCard(idx) { stateArrays.habilidades.splice(idx, 1); renderHabilidades(); commitCache(); }
+        function syncHabilidade(idx, field, val) { stateArrays.habilidades[idx][field] = val; commitCache(); }
+        function renderHabilidades() {
+            const target = document.getElementById("habilidades-rows-target"); target.innerHTML = "";
+            if(!stateArrays.habilidades) stateArrays.habilidades = [];
+            stateArrays.habilidades.forEach((h, idx) => {
+                target.innerHTML += `
+                    <div class="card-item-box border-warning">
+                        <button class="btn-delete-card" onclick="removeHabilidadeCard(${idx})"><i class="bi bi-x-lg"></i></button>
+                        <input type="text" class="card-input card-title-input mb-1 text-warning" value="${h.nome}" placeholder="Nome da Habilidade" onchange="syncHabilidade(${idx}, 'nome', this.value)">
+                        <textarea class="card-input card-textarea" placeholder="Capacidade Extraída..." onchange="syncHabilidade(${idx}, 'desc', this.value)">${h.desc}</textarea>
+                    </div>`;
+            });
+        }
+
+        // 5. TALENTOS
+        function addTalentoCard() { if(!stateArrays.talentos) stateArrays.talentos = []; stateArrays.talentos.push({nome: "", req: "", desc: ""}); renderTalentos(); commitCache(); }
+        function removeTalentoCard(idx) { stateArrays.talentos.splice(idx, 1); renderTalentos(); commitCache(); }
+        function syncTalento(idx, field, val) { stateArrays.talentos[idx][field] = val; commitCache(); }
+        function renderTalentos() {
+            const target = document.getElementById("talentos-rows-target"); target.innerHTML = "";
+            if(!stateArrays.talentos) stateArrays.talentos = [];
+            stateArrays.talentos.forEach((t, idx) => {
+                target.innerHTML += `
+                    <div class="card-item-box border-warning">
+                        <button class="btn-delete-card" onclick="removeTalentoCard(${idx})"><i class="bi bi-x-lg"></i></button>
+                        <input type="text" class="card-input card-title-input mb-1 text-warning" value="${t.nome}" placeholder="Nome do Talento" onchange="syncTalento(${idx}, 'nome', this.value)">
+                        <input type="text" class="card-input mb-2 text-muted" value="${t.req}" placeholder="Requisitos (se houver)" onchange="syncTalento(${idx}, 'req', this.value)">
+                        <textarea class="card-input card-textarea" placeholder="Efeito do Talento..." onchange="syncTalento(${idx}, 'desc', this.value)">${t.desc}</textarea>
+                    </div>`;
+            });
+        }
+
+        // 6. APTIDÕES AMALDIÇOADAS
+        function addAptidaoCard() { if(!stateArrays.aptidoes) stateArrays.aptidoes = []; stateArrays.aptidoes.push({nome: "", nivel: 0, desc: ""}); renderAptidoes(); commitCache(); }
+        function removeAptidaoCard(idx) { stateArrays.aptidoes.splice(idx, 1); renderAptidoes(); commitCache(); }
+        function syncAptidao(idx, field, val) { stateArrays.aptidoes[idx][field] = val; commitCache(); }
+        function renderAptidoes() {
+            const target = document.getElementById("aptidoes-rows-target"); target.innerHTML = "";
+            if(!stateArrays.aptidoes) stateArrays.aptidoes = [];
+            stateArrays.aptidoes.forEach((a, idx) => {
+                target.innerHTML += `
+                    <div class="card-item-box border-success">
+                        <button class="btn-delete-card" onclick="removeAptidaoCard(${idx})"><i class="bi bi-x-lg"></i></button>
+                        <div class="d-flex gap-2 mb-1">
+                            <input type="text" class="card-input card-title-input text-success flex-grow-1 m-0" value="${a.nome}" placeholder="Nome da Aptidão" onchange="syncAptidao(${idx}, 'nome', this.value)">
+                            <div class="d-flex align-items-center gap-1" style="width: 80px;">
+                                <span class="text-muted small fw-bold">Nv.</span>
+                                <input type="number" class="card-input text-center fw-bold text-success" value="${a.nivel}" min="0" max="5" onchange="syncAptidao(${idx}, 'nivel', this.value)">
+                            </div>
+                        </div>
+                        <textarea class="card-input card-textarea mt-1" placeholder="Efeito (Níveis 0 a 5)..." onchange="syncAptidao(${idx}, 'desc', this.value)">${a.desc}</textarea>
+                    </div>`;
+            });
+        }
+
+        // 7. RESTRIÇÕES
+        function addRestricaoCard() { if(!stateArrays.restricoes) stateArrays.restricoes = []; stateArrays.restricoes.push({nome: "", tipo: "", descricao: ""}); renderRestricoes(); commitCache(); }
+        function removeRestricaoCard(idx) { stateArrays.restricoes.splice(idx, 1); renderRestricoes(); commitCache(); }
+        function syncRestricao(idx, field, val) { stateArrays.restricoes[idx][field] = val; commitCache(); }
+        function renderRestricoes() {
+            const target = document.getElementById("restricoes-rows-target"); target.innerHTML = "";
+            if(!stateArrays.restricoes) stateArrays.restricoes = [];
+            stateArrays.restricoes.forEach((r, idx) => {
+                target.innerHTML += `
+                    <div class="card-item-box border-danger">
+                        <button class="btn-delete-card" onclick="removeRestricaoCard(${idx})"><i class="bi bi-x-lg"></i></button>
+                        <input type="text" class="card-input card-title-input mb-1 text-danger" value="${r.nome}" placeholder="Nome da Restrição" onchange="syncRestricao(${idx}, 'nome', this.value)">
+                        <input type="text" class="card-input mb-2 text-muted" value="${r.tipo}" placeholder="Tipo da Restrição" onchange="syncRestricao(${idx}, 'tipo', this.value)">
+                        <textarea class="card-input card-textarea" placeholder="Descrição da Restrição" onchange="syncRestricao(${idx}, 'descricao', this.value)">${r.descricao}</textarea>
+                    </div>`;
+            });
+        }
+
+        // 8. INVOCAÇÕES
+        function addInvocacaoCard() { if(!stateArrays.invocacoes) stateArrays.invocacoes = []; stateArrays.invocacoes.push({nome: "", grau: "", atuais: "", maximos: "", defesa: "", desloc: "", forca: "", destreza: "", constituicao: "", inteligencia: "", sabedoria: "", presenca: "", acoes: "", pericias: ""}); renderInvocacoes(); commitCache(); }
+        function removeInvocacaoCard(idx) { stateArrays.invocacoes.splice(idx, 1); renderInvocacoes(); commitCache(); }
+        function syncInvocacao(idx, field, val) { stateArrays.invocacoes[idx][field] = val; commitCache(); }
+        function renderInvocacoes() {
+            const target = document.getElementById("invocacoes-rows-target"); target.innerHTML = "";
+            if(!stateArrays.invocacoes) stateArrays.invocacoes = [];
+            stateArrays.invocacoes.forEach((inv, idx) => {
+                target.innerHTML += `
+                    <div class="card-item-box border-secondary" style="grid-column: span 1;">
+                        <button class="btn-delete-card" onclick="removeInvocacaoCard(${idx})"><i class="bi bi-x-lg"></i></button>
+                        <div class="mb-3">
+                            <input type="text" class="card-input card-title-input mb-2 text-primary" value="${inv.nome}" placeholder="Nome da Invocação" onchange="syncInvocacao(${idx}, 'nome', this.value)">
+                            <input type="text" class="card-input mb-2" value="${inv.grau}" placeholder="Grau da Invocação" onchange="syncInvocacao(${idx}, 'grau', this.value)">
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6"><input type="text" class="card-input" value="${inv.atuais}" placeholder="Atuais" onchange="syncInvocacao(${idx}, 'atuais', this.value)"></div>
+                            <div class="col-6"><input type="text" class="card-input" value="${inv.maximos}" placeholder="Máximos" onchange="syncInvocacao(${idx}, 'maximos', this.value)"></div>
+                            <div class="col-6"><input type="text" class="card-input" value="${inv.defesa}" placeholder="Defesa" onchange="syncInvocacao(${idx}, 'defesa', this.value)"></div>
+                            <div class="col-6"><input type="text" class="card-input" value="${inv.desloc}" placeholder="Desloc." onchange="syncInvocacao(${idx}, 'desloc', this.value)"></div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="fw-bold text-uppercase small text-muted mb-2">Atributos</div>
+                            <div class="row g-2">
+                                <div class="col-6"><input type="text" class="card-input" value="${inv.forca}" placeholder="Força" onchange="syncInvocacao(${idx}, 'forca', this.value)"></div>
+                                <div class="col-6"><input type="text" class="card-input" value="${inv.destreza}" placeholder="Destreza" onchange="syncInvocacao(${idx}, 'destreza', this.value)"></div>
+                                <div class="col-6"><input type="text" class="card-input" value="${inv.constituicao}" placeholder="Constituição" onchange="syncInvocacao(${idx}, 'constituicao', this.value)"></div>
+                                <div class="col-6"><input type="text" class="card-input" value="${inv.inteligencia}" placeholder="Inteligência" onchange="syncInvocacao(${idx}, 'inteligencia', this.value)"></div>
+                                <div class="col-6"><input type="text" class="card-input" value="${inv.sabedoria}" placeholder="Sabedoria" onchange="syncInvocacao(${idx}, 'sabedoria', this.value)"></div>
+                                <div class="col-6"><input type="text" class="card-input" value="${inv.presenca}" placeholder="Presença" onchange="syncInvocacao(${idx}, 'presenca', this.value)"></div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <textarea class="card-input card-textarea" rows="3" placeholder="Ações e Características" onchange="syncInvocacao(${idx}, 'acoes', this.value)">${inv.acoes}</textarea>
+                        </div>
+                        <div>
+                            <textarea class="card-input card-textarea" rows="3" placeholder="Perícias Treinadas" onchange="syncInvocacao(${idx}, 'pericias', this.value)">${inv.pericias}</textarea>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        // Tabelas Básicas
+        function addAttackRow() { stateArrays.ataques.push({arma: "Adaga", dano: "1d6 Pf", critico: "18", propriedades: "Apunhaladora, arremessável [6/18m], fineza, leve, marcial, modular Ct", espacos: "1", custo: "1", grupo: "Faca"}); renderAttacks(); commitCache(); }
+        function removeAttackRow(idx) { stateArrays.ataques.splice(idx, 1); renderAttacks(); commitCache(); }
+        function syncAttackCell(idx, field, val) { stateArrays.ataques[idx][field] = val; commitCache(); }
+        function renderAttacks() {
+            const target = document.getElementById("attack-rows-target"); target.innerHTML = "";
+            if(!stateArrays.ataques) stateArrays.ataques = [];
+            stateArrays.ataques.forEach((atq, idx) => {
+                target.innerHTML += `
+                    <tr>
+                        <td><input type="text" class="form-control header-input-box form-control-sm" value="${atq.arma}" placeholder="Arma" onchange="syncAttackCell(${idx}, 'arma', this.value)"></td>
+                        <td><input type="text" class="form-control header-input-box form-control-sm" value="${atq.dano}" placeholder="Dano" onchange="syncAttackCell(${idx}, 'dano', this.value)"></td>
+                        <td><input type="text" class="form-control header-input-box form-control-sm" value="${atq.critico}" placeholder="Crítico" onchange="syncAttackCell(${idx}, 'critico', this.value)"></td>
+                        <td><input type="text" class="form-control header-input-box form-control-sm" value="${atq.propriedades}" placeholder="Propriedades" onchange="syncAttackCell(${idx}, 'propriedades', this.value)"></td>
+                        <td><input type="text" class="form-control header-input-box form-control-sm" value="${atq.espacos}" placeholder="Espaços" onchange="syncAttackCell(${idx}, 'espacos', this.value)"></td>
+                        <td><input type="text" class="form-control header-input-box form-control-sm" value="${atq.custo}" placeholder="Custo" onchange="syncAttackCell(${idx}, 'custo', this.value)"></td>
+                        <td><input type="text" class="form-control header-input-box form-control-sm" value="${atq.grupo}" placeholder="Grupo" onchange="syncAttackCell(${idx}, 'grupo', this.value)"></td>
+                        <td><button class="btn btn-sm btn-outline-danger" onclick="removeAttackRow(${idx})"><i class="bi bi-trash3"></i></button></td>
+                    </tr>`;
+            });
+        }
+
+        function addInventoryRow() { stateArrays.inventario.push({nome: "", descricao: "", qtd: 1, peso: "", preco: ""}); renderInventory(); commitCache(); }
+        function removeInventoryRow(idx) { stateArrays.inventario.splice(idx, 1); renderInventory(); commitCache(); }
+        function syncInventoryCell(idx, field, val) { stateArrays.inventario[idx][field] = val; commitCache(); }
+        function renderInventory() {
+            const target = document.getElementById("inventory-rows-target"); target.innerHTML = "";
+            if(!stateArrays.inventario) stateArrays.inventario = [];
+            stateArrays.inventario.forEach((item, idx) => {
+                target.innerHTML += `
+                    <tr class="align-middle">
+                        <td><input type="text" class="form-control header-input-box form-control-sm" value="${item.nome}" placeholder="Nome" onchange="syncInventoryCell(${idx}, 'nome', this.value)"></td>
+                        <td><input type="text" class="form-control header-input-box form-control-sm" value="${item.descricao}" placeholder="Descrição" onchange="syncInventoryCell(${idx}, 'descricao', this.value)"></td>
+                        <td><input type="number" class="form-control header-input-box form-control-sm" value="${item.qtd}" onchange="syncInventoryCell(${idx}, 'qtd', this.value)"></td>
+                        <td><input type="text" class="form-control header-input-box form-control-sm" value="${item.peso}" placeholder="Peso" onchange="syncInventoryCell(${idx}, 'peso', this.value)"></td>
+                        <td><input type="text" class="form-control header-input-box form-control-sm" value="${item.preco}" placeholder="Preço" onchange="syncInventoryCell(${idx}, 'preco', this.value)"></td>
+                        <td><button class="btn btn-sm btn-outline-danger" onclick="removeInventoryRow(${idx})"><i class="bi bi-trash3"></i></button></td>
+                    </tr>`;
+            });
+        }
+
+        function toggleLifeDeath(element) {
+            element.classList.toggle('active');
+            localStorage.setItem(element.id, element.classList.contains('active'));
+            commitCache();
+        }
+
+        function loadLifeDeathStates() {
+            ['life_1', 'life_2', 'life_3', 'death_1', 'death_2', 'death_3'].forEach(id => {
+                const el = document.getElementById(id);
+                if(el && localStorage.getItem(id) === 'true') el.classList.add('active');
+            });
+        }
+
+        function executeHardReset() { localStorage.clear(); location.reload(); }
+        function debounce(func, wait) {
+            let timeout;
+            return function(...args) { clearTimeout(timeout); timeout = setTimeout(() => func.apply(this, args), wait); };
+        }
+    </script>
+</body>
+</html>
