@@ -31,11 +31,11 @@
             font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
             margin: 0;
             padding: 15px;
-            height: 100vh;
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
             gap: 15px;
-            overflow: hidden;
+            overflow: auto;
         }
 
         /* === HEADER === */
@@ -91,7 +91,7 @@
         .attr-mod-pill { background-color: var(--accent-purple); color: white; font-size: 0.75rem; padding: 2px 6px; border-radius: 10px; margin-left: 4px; }
 
         /* === CORPO DA FICHA === */
-        .sheet-body-layout { display: flex; flex: 1; gap: 15px; overflow: hidden; }
+        .sheet-body-layout { display: flex; flex: 1; gap: 15px; overflow: hidden; min-height: 0; }
         .sheet-sidebar { width: 250px; display: flex; flex-direction: column; gap: 15px; flex-shrink: 0; height: 100%; }
 
         .sidebar-photo-card {
@@ -130,30 +130,44 @@
         }
 
         /* === GRIDS E STATUS === */
-        .testes-grid-container { display: grid; grid-template-columns: 140px repeat(5, 1fr); grid-template-rows: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
-        .resistencia-box-large {
-            background-color: var(--bg-field); border: 1px solid var(--border-color); border-radius: 12px; text-align: center;
-            padding: 15px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%;
-        }
-        .resistencia-box-large .r-label { font-size: 0.85rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
-        .resistencia-box-large input { background: transparent; border: none; color: white; border-radius: 6px; width: 100%; text-align: center; font-weight: bold; font-size: 1.8rem; }
-        .resistencia-box-large input:focus { outline: none; background: rgba(255,255,255,0.05); }
-
+        .testes-grid-container { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(130px, auto)); gap: 12px; margin-bottom: 24px; }
+        .resistencia-box-large,
+        .resistencia-box-large,
         .res-box {
             background-color: var(--bg-field); border: 1px solid var(--border-color); border-radius: 12px; text-align: center;
-            display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; padding: 15px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 130px; padding: 15px;
+            position: relative;
         }
-        .res-box .r-label { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; }
-        .res-box input { background: transparent; border: none; color: white; width: 100%; text-align: center; font-weight: bold; font-size: 1.8rem; }
+        .resistencia-box-large .r-label,
+        .res-box .r-label { font-size: 0.85rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
+        .resistencia-box-large input,
+        .res-box input { background: transparent; border: none; color: white; border-radius: 6px; width: 80%; text-align: center; font-weight: bold; font-size: 2rem; }
+        .resistencia-box-large input:focus,
         .res-box input:focus { outline: none; background: rgba(255,255,255,0.05); }
 
+        .res-config-btn {
+            position: absolute; top: 10px; right: 10px; border: none; background: transparent; color: var(--text-muted); cursor: pointer;
+            width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; transition: all 0.2s ease; z-index: 2;
+        }
+        .res-config-btn:hover { background: rgba(255,255,255,0.08); color: white; }
+
+        .testes-grid-container input[type=number] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+        .testes-grid-container input[type=number]::-webkit-outer-spin-button,
+        .testes-grid-container input[type=number]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
         .grid-iniciativa { grid-column: 1; grid-row: 1; border-top: 3px solid var(--accent-purple); }
-        .grid-atencao { grid-column: 1; grid-row: 2; border-top: 3px solid var(--color-ea); }
-        .grid-res-1 { grid-column: 2; grid-row: 1 / span 2; }
-        .grid-res-2 { grid-column: 3; grid-row: 1 / span 2; }
-        .grid-res-3 { grid-column: 4; grid-row: 1 / span 2; }
-        .grid-res-4 { grid-column: 5; grid-row: 1 / span 2; }
-        .grid-res-5 { grid-column: 6; grid-row: 1 / span 2; }
+        .grid-atencao { grid-column: 2; grid-row: 1; border-top: 3px solid var(--color-ea); }
+        .grid-res-1 { grid-column: 3; grid-row: 1; }
+        .grid-res-2 { grid-column: 4; grid-row: 1; }
+        .grid-res-3 { grid-column: 1; grid-row: 2; }
+        .grid-res-4 { grid-column: 2; grid-row: 2; }
+        .grid-res-5 { grid-column: 3; grid-row: 2; }
 
         /* === PERÍCIAS === */
         .skill-row { background-color: var(--bg-field); border: 1px solid var(--border-color); border-radius: 8px; padding: 6px 12px; display: flex; align-items: center; gap: 12px; transition: border-color 0.2s; margin-bottom: 6px; }
@@ -192,6 +206,57 @@
         .card-input:focus { border-color: var(--accent-purple); outline: none; background: rgba(0,0,0,0.3); }
         .card-title-input { font-weight: 700; font-size: 0.95rem; color: var(--accent-purple-hover); margin-right: 20px; background: transparent; }
         .card-textarea { resize: none; height: 60px; }
+
+        @media (max-width: 992px) {
+            .sheet-header { flex-wrap: wrap; align-items: stretch; }
+            .header-identity-block { min-width: auto; width: 100%; }
+            .header-toggle-wrapper { width: 100%; justify-content: center; margin-top: 10px; }
+            .header-status-grid { width: 100%; margin-top: 10px; }
+            .sheet-body-layout { flex-direction: column; }
+            .sheet-sidebar { width: 100%; height: auto; }
+            .sidebar-photo-card { height: 150px; }
+            .sidebar-menu-card { max-height: 260px; overflow-y: auto; }
+            .menu-nav-button { width: auto; flex: 1 1 auto; white-space: nowrap; }
+            .sheet-main-content { width: 100%; min-height: 60vh; height: auto; }
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .sheet-header { padding: 10px; gap: 10px; }
+            .header-input-box { font-size: 0.95rem; }
+            .header-toggle-wrapper { padding: 8px 10px; }
+            .header-status-grid { gap: 6px; }
+            .stat-block-box { min-width: 80px; padding: 8px; }
+            .sidebar-photo-card { height: 130px; }
+            .sidebar-menu-card { padding: 10px; }
+            .menu-nav-button { padding: 10px 12px; font-size: 0.82rem; border-radius: 10px; }
+            .testes-grid-container { grid-template-columns: 1fr; grid-template-rows: auto; }
+            .grid-iniciativa, .grid-atencao, .grid-res-1, .grid-res-2, .grid-res-3, .grid-res-4, .grid-res-5 { grid-column: auto !important; grid-row: auto !important; }
+            .sheet-main-content { padding: 18px; }
+            .card-title-input { margin-right: 0; }
+            .skill-row { flex-wrap: wrap; justify-content: space-between; }
+            .skill-circle { margin-bottom: 6px; }
+            .skill-name-attr { width: 100%; }
+            .skill-select, .skill-mod-input { width: 100%; max-width: 100%; }
+            .ghost-add-btn { font-size: 0.9rem; padding: 12px; }
+            .sidebar-menu-card { max-height: none; overflow: visible; }
+            .sheet-body-layout { gap: 10px; }
+            .sheet-main-content { min-height: 55vh; }
+        }
+
+        @media (max-width: 576px) {
+            .sheet-header { padding: 8px; }
+            .header-input-box { padding: 8px 10px; }
+            .stat-box-values input { width: 34px; }
+            .header-toggle-wrapper { font-size: 0.9rem; }
+            .menu-nav-button { font-size: 0.8rem; padding: 9px 10px; }
+            .sidebar-photo-card { height: 120px; }
+            .sheet-main-content { padding: 14px; }
+            .content-block-title { font-size: 1rem; }
+            .resistencia-box-large, .res-box { min-height: 120px; padding: 12px; }
+            .res-box input, .resistencia-box-large input { font-size: 1.6rem; width: 100%; }
+            .card-textarea { height: 80px; }
+        }
     </style>
 </head>
 <body>
@@ -298,9 +363,17 @@
                         <i class="bi bi-bag-fill"></i> Inventário Mochila
                     </a>
                 </div>
-                <button class="btn btn-sm btn-outline-danger w-100 py-2 mt-4" data-bs-toggle="modal" data-bs-target="#modalClearCache">
-                    <i class="bi bi-trash3-fill me-2"></i>Limpar Ficha
-                </button>
+                <div class="dropup w-100 mt-4">
+                    <button class="btn btn-sm btn-outline-secondary w-100 py-2 dropdown-toggle" type="button" id="sheetOptionsBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-gear-fill me-2"></i>Opções de Ficha
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="sheetOptionsBtn" style="margin-bottom:8px;">
+                        <li><a class="dropdown-item" href="#" id="opt-clear">Limpar Ficha</a></li>
+                        <li><a class="dropdown-item" href="#" id="opt-export">Exportar / Importar</a></li>
+                        <li><a class="dropdown-item" href="#" id="opt-print">Imprimir em PDF</a></li>
+                        <li><a class="dropdown-item" href="#" id="opt-manage">Alternar Ficha</a></li>
+                    </ul>
+                </div>
             </div>
         </aside>
 
@@ -482,7 +555,9 @@
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label text-muted small fw-bold">Nome da Expansão de Domínio</label>
-                            <input type="text" id="t_dom_nome" class="form-control header-input-box mb-3" data-autosave>
+                            <input type="text" id="t_dom_nome" class="form-control header-input-box mb-2" data-autosave>
+                            <label class="form-label text-muted small fw-bold">Tipo</label>
+                            <input type="text" id="t_dom_tipo" class="form-control header-input-box mb-3" data-autosave>
                             <label class="form-label text-muted small fw-bold">Efeito Técnico / Condições</label>
                             <textarea id="t_dom_desc" class="form-control header-input-box" rows="5" data-autosave></textarea>
                         </div>
@@ -505,13 +580,53 @@
 
             <div id="pane-pericias" class="tab-view-pane">
                 <div class="testes-grid-container">
-                    <div class="resistencia-box-large grid-iniciativa"><span class="r-label">Iniciativa</span><input type="number" id="status_iniciativa" data-autosave value="0"></div>
-                    <div class="resistencia-box-large grid-atencao"><span class="r-label">Atenção</span><input type="number" id="status_atencao" data-autosave value="10"></div>
-                    <div class="res-box grid-res-1"><span class="r-label">Astúcia<br><small class="text-white">Teste de Resistência</small></span><input type="number" id="res_ast" data-autosave value="0"></div>
-                    <div class="res-box grid-res-2"><span class="r-label">Fortitude<br><small class="text-white">Teste de Resistência</small></span><input type="number" id="res_for" data-autosave value="0"></div>
-                    <div class="res-box grid-res-3"><span class="r-label">Integridade<br><small class="text-white">Teste de Resistência</small></span><input type="number" id="res_int" data-autosave value="0"></div>
-                    <div class="res-box grid-res-4"><span class="r-label">Reflexos<br><small class="text-white">Teste de Resistência</small></span><input type="number" id="res_ref" data-autosave value="0"></div>
-                    <div class="res-box grid-res-5"><span class="r-label">Vontade<br><small class="text-white">Teste de Resistência</small></span><input type="number" id="res_von" data-autosave value="0"></div>
+                    <div class="resistencia-box-large grid-iniciativa">
+                        <button type="button" class="res-config-btn" onclick="openResistanceModal('ini')" title="Configurar Iniciativa"><i class="bi bi-gear-fill"></i></button>
+                        <span class="r-label">Iniciativa</span>
+                        <input type="number" id="status_iniciativa" data-autosave value="0" readonly>
+                        <input type="hidden" id="status_iniciativa_outros" data-autosave value="0">
+                    </div>
+                    <div class="resistencia-box-large grid-atencao">
+                        <button type="button" class="res-config-btn" onclick="openResistanceModal('att')" title="Configurar Atenção"><i class="bi bi-gear-fill"></i></button>
+                        <span class="r-label">Atenção</span>
+                        <input type="number" id="status_atencao" data-autosave value="10" readonly>
+                        <input type="hidden" id="status_atencao_outros" data-autosave value="0">
+                    </div>
+                    <div class="res-box grid-res-1">
+                        <button type="button" class="res-config-btn" onclick="openResistanceModal('ast')" title="Configurar Astúcia"><i class="bi bi-gear-fill"></i></button>
+                        <span class="r-label">Astúcia</span>
+                        <input type="number" id="res_ast" data-autosave value="0" readonly>
+                        <input type="hidden" id="res_other_ast" data-autosave value="0">
+                        <select id="res_type_ast" data-autosave class="d-none"><option value="none">Nenhum</option><option value="trained">Treinado</option><option value="mastery">Maestria</option></select>
+                    </div>
+                    <div class="res-box grid-res-2">
+                        <button type="button" class="res-config-btn" onclick="openResistanceModal('for')" title="Configurar Fortitude"><i class="bi bi-gear-fill"></i></button>
+                        <span class="r-label">Fortitude</span>
+                        <input type="number" id="res_for" data-autosave value="0" readonly>
+                        <input type="hidden" id="res_other_for" data-autosave value="0">
+                        <select id="res_type_for" data-autosave class="d-none"><option value="none">Nenhum</option><option value="trained">Treinado</option><option value="mastery">Maestria</option></select>
+                    </div>
+                    <div class="res-box grid-res-3">
+                        <button type="button" class="res-config-btn" onclick="openResistanceModal('int')" title="Configurar Integridade"><i class="bi bi-gear-fill"></i></button>
+                        <span class="r-label">Integridade</span>
+                        <input type="number" id="res_int" data-autosave value="0" readonly>
+                        <input type="hidden" id="res_other_int" data-autosave value="0">
+                        <select id="res_type_int" data-autosave class="d-none"><option value="none">Nenhum</option><option value="trained">Treinado</option><option value="mastery">Maestria</option></select>
+                    </div>
+                    <div class="res-box grid-res-4">
+                        <button type="button" class="res-config-btn" onclick="openResistanceModal('ref')" title="Configurar Reflexos"><i class="bi bi-gear-fill"></i></button>
+                        <span class="r-label">Reflexos</span>
+                        <input type="number" id="res_ref" data-autosave value="0" readonly>
+                        <input type="hidden" id="res_other_ref" data-autosave value="0">
+                        <select id="res_type_ref" data-autosave class="d-none"><option value="none">Nenhum</option><option value="trained">Treinado</option><option value="mastery">Maestria</option></select>
+                    </div>
+                    <div class="res-box grid-res-5">
+                        <button type="button" class="res-config-btn" onclick="openResistanceModal('von')" title="Configurar Vontade"><i class="bi bi-gear-fill"></i></button>
+                        <span class="r-label">Vontade</span>
+                        <input type="number" id="res_von" data-autosave value="0" readonly>
+                        <input type="hidden" id="res_other_von" data-autosave value="0">
+                        <select id="res_type_von" data-autosave class="d-none"><option value="none">Nenhum</option><option value="trained">Treinado</option><option value="mastery">Maestria</option></select>
+                    </div>
                 </div>
 
                 <div class="content-block-title">Perícias</div>
@@ -524,8 +639,28 @@
 
             <div id="pane-ataques" class="tab-view-pane">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <div class="fs-5 fw-bold text-uppercase">Ações de Ataque Cadastradas</div>
+                    <div class="fs-5 fw-bold text-uppercase">Controle de Combate</div>
                 </div>
+
+                <div class="content-block-title">Perfil Amaldiçoado</div>
+                <div class="testes-grid-container" style="grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(140px, auto);">
+                    <div class="res-box">
+                        <span class="r-label">Feitiços Conhecidos</span>
+                        <input type="number" id="perfil_feiticos_count" class="form-control" readonly>
+                    </div>
+                    <div class="res-box">
+                        <span class="r-label">Atributo Principal</span>
+                        <div id="perfil_atributo_display" class="h3 mb-0 text-white">Inteligência</div>
+                        <input type="hidden" id="perfil_atributo" data-autosave value="int">
+                    </div>
+                    <div class="res-box" style="border-top: 3px solid var(--accent-purple);">
+                        <button type="button" class="res-config-btn" onclick="openCdProfileModal()" title="Configurar CD Amaldiçoada"><i class="bi bi-gear-fill"></i></button>
+                        <span class="r-label">CD Amaldiçoada</span>
+                        <input type="number" id="perfil_cd" class="form-control" readonly>
+                        <input type="hidden" id="perfil_cd_outros" data-autosave value="0">
+                    </div>
+                </div>
+
                 <table class="table table-dark align-middle mb-1">
                     <thead>
                         <tr style="font-size:0.8rem; color:var(--text-muted);">
@@ -569,7 +704,125 @@
         </div>
     </div>
 
+    <div class="modal fade" id="modalResistanceConfig" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark border-secondary text-white">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalResistanceLabel">Configurar Resistência</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3" id="modal_res_type_container">
+                        <label class="form-label small text-muted">Tipo</label>
+                        <select id="modal_res_type" class="form-select form-select-sm">
+                            <option value="none">Nenhum</option>
+                            <option value="trained">Treinado</option>
+                            <option value="mastery">Maestria</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small text-muted">Outros modificadores</label>
+                        <input type="number" id="modal_res_other" class="form-control form-control-sm" value="0">
+                    </div>
+                    <div class="text-muted small">O valor total exibido no card será recalculado com base no atributo, tipo e modificadores.</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="saveResistanceConfig()">Salvar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalCdProfileConfig" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark border-secondary text-white">
+                <div class="modal-header">
+                    <h5 class="modal-title">Configurar CD Amaldiçoada</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small text-muted">Atributo Principal</label>
+                        <select id="modal_cd_atributo" class="form-select form-select-sm">
+                            <option value="for">Força</option>
+                            <option value="des">Destreza</option>
+                            <option value="con">Constituição</option>
+                            <option value="int">Inteligência</option>
+                            <option value="sab">Sabedoria</option>
+                            <option value="pre">Presença</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small text-muted">Outros modificadores</label>
+                        <input type="number" id="modal_cd_outros" class="form-control form-control-sm" value="0">
+                    </div>
+                    <div class="text-muted small">CD = 10 + Treino + Mod Atributo + floor(Nível/2) + Outros</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="saveCdProfileConfig()">Salvar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- Modal para gerenciar múltiplas fichas -->
+    <div class="modal fade" id="modalManageSheets" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark border-secondary text-white">
+                <div class="modal-header">
+                    <h5 class="modal-title">Gerenciar Fichas</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-toggle="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small text-muted">Criar nova ficha</label>
+                        <div class="d-flex gap-2">
+                            <input id="new_sheet_name" class="form-control form-control-sm" placeholder="Nome da ficha">
+                            <button class="btn btn-sm btn-primary" id="btn-create-sheet">Criar</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label small text-muted">Fichas existentes</label>
+                        <div id="sheets-list" class="list-group list-group-flush"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-toggle="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalExportImport" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark border-secondary text-white">
+                <div class="modal-header">
+                    <h5 class="modal-title">Exportar / Importar Personagem</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small text-muted">Exportar personagem atual</label>
+                        <button class="btn btn-primary w-100" onclick="exportJSON();">Exportar JSON</button>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small text-muted">Importar personagem</label>
+                        <input type="file" id="import_file_input" accept=".json,application/json" class="form-control form-control-sm" onchange="importSelectedCharacter(event)">
+                        <div class="small text-muted mt-2">Selecione um arquivo JSON exportado para carregar o personagem atual.</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script>
         const skillDatabase = [
@@ -591,7 +844,7 @@
         };
 
         document.addEventListener("DOMContentLoaded", () => {
-            initNavigation(); buildSkillsUI(); setupAutosave(); loadSheetCache(); initAvatarHandler();
+            initNavigation(); buildSkillsUI(); setupAutosave(); loadSheetCache(); initAvatarHandler(); setupSheetOptions();
         });
 
         function toggleHeaderView() {
@@ -700,6 +953,7 @@
                         <div class="skill-row">
                             <div class="skill-circle" id="total_sk_${idx}">0</div>
                             <div class="skill-name-attr" title="${sk.n}">${sk.n} <span>${sk.a}</span></div>
+                            ${sk.n.includes('Ofício') ? `<input type="text" id="oficio_sk_${idx}" class="form-control form-control-sm ms-2" placeholder="Ofício..." data-autosave onchange="commitCache()">` : ''}
                             <select id="lvl_sk_${idx}" data-autosave class="skill-select" onchange="recalcSkill(${idx}); commitCache();">
                                 <option value="0" data-training-type="none">Nenhum</option>
                                 <option value="${trainingBonus}" data-training-type="trained">${getTrainingLabel(trainingBonus, 'Treinado')}</option>
@@ -721,9 +975,66 @@
             const lvlVal = parseInt(document.getElementById(`lvl_sk_${idx}`).value) || 0;
             const otherMod = parseInt(document.getElementById(`mod_sk_${idx}`).value) || 0;
             document.getElementById(`total_sk_${idx}`).innerText = attrMod + lvlVal + otherMod;
+            updateDerivedSaves();
         }
 
-        function recalcAllSkills() { skillDatabase.forEach((_, idx) => recalcSkill(idx)); }
+        function recalcAllSkills() { skillDatabase.forEach((_, idx) => recalcSkill(idx)); recalcResistances(); updateDerivedSaves(); computeCDAmaldicada(); }
+
+        function computeCDAmaldicada(){
+            if(!stateArrays.perfilAmaldiçoado) stateArrays.perfilAmaldiçoado = {};
+            const atributo = document.getElementById('perfil_atributo')?.value || (stateArrays.perfilAmaldiçoado.atributo || 'int');
+            const outros = parseInt(document.getElementById('perfil_cd_outros')?.value) || parseInt(stateArrays.perfilAmaldiçoado.outros||0) || 0;
+            const level = getCharacterLevel();
+            const training = getTrainingBonus();
+            const attrVal = parseInt(document.getElementById(`a_${atributo}`)?.value) || 0;
+            const attrMod = Math.floor((attrVal-10)/2);
+            const levelBonus = Math.floor(level/2);
+            const cd = 10 + training + attrMod + levelBonus + outros;
+            const cdEl = document.getElementById('perfil_cd'); if(cdEl) cdEl.value = cd;
+            stateArrays.perfilAmaldiçoado.atributo = atributo; stateArrays.perfilAmaldiçoado.outros = outros; stateArrays.perfilAmaldiçoado.cd = cd;
+            commitCache();
+        }
+
+        function updatePerfilUI(){
+            if(!stateArrays.perfilAmaldiçoado) stateArrays.perfilAmaldiçoado = {atributo:'int', outros:0, cd:0};
+            const count = (stateArrays.feiticos && stateArrays.feiticos.length) ? stateArrays.feiticos.length : 0;
+            const countEl = document.getElementById('perfil_feiticos_count'); if(countEl) countEl.value = count;
+            const display = document.getElementById('perfil_atributo_display'); if(display) display.innerText = getAttributeLabel(stateArrays.perfilAmaldiçoado.atributo || 'int');
+            const hiddenSel = document.getElementById('perfil_atributo'); if(hiddenSel) hiddenSel.value = stateArrays.perfilAmaldiçoado.atributo || 'int';
+            const out = document.getElementById('perfil_cd_outros'); if(out) out.value = stateArrays.perfilAmaldiçoado.outros || 0;
+            computeCDAmaldicada();
+        }
+
+        function getAttributeLabel(key){
+            const labels = { for: 'Força', des: 'Destreza', con: 'Constituição', int: 'Inteligência', sab: 'Sabedoria', pre: 'Presença' };
+            return labels[key] || labels.int;
+        }
+
+        function openCdProfileModal(){
+            if(!stateArrays.perfilAmaldiçoado) stateArrays.perfilAmaldiçoado = {atributo:'int', outros:0, cd:0};
+            const select = document.getElementById('modal_cd_atributo');
+            const other = document.getElementById('modal_cd_outros');
+            if(select) select.value = stateArrays.perfilAmaldiçoado.atributo || 'int';
+            if(other) other.value = stateArrays.perfilAmaldiçoado.outros || 0;
+            const modal = new bootstrap.Modal(document.getElementById('modalCdProfileConfig'));
+            modal.show();
+        }
+
+        function saveCdProfileConfig(){
+            if(!stateArrays.perfilAmaldiçoado) stateArrays.perfilAmaldiçoado = {atributo:'int', outros:0, cd:0};
+            const selected = document.getElementById('modal_cd_atributo')?.value || 'int';
+            const other = parseInt(document.getElementById('modal_cd_outros')?.value) || 0;
+            stateArrays.perfilAmaldiçoado.atributo = selected;
+            stateArrays.perfilAmaldiçoado.outros = other;
+            const hiddenSel = document.getElementById('perfil_atributo'); if(hiddenSel) hiddenSel.value = selected;
+            const hiddenOut = document.getElementById('perfil_cd_outros'); if(hiddenOut) hiddenOut.value = other;
+            updatePerfilUI();
+            commitCache();
+            const modalEl = document.getElementById('modalCdProfileConfig');
+            const modal = bootstrap.Modal.getInstance(modalEl);
+            if(modal) modal.hide();
+        }
+
 
         function setupAutosave() {
             document.addEventListener("change", (e) => { if(e.target.hasAttribute("data-autosave")) commitCache(); });
@@ -735,6 +1046,12 @@
                 updateSkillTrainingOptions();
                 recalcAllSkills();
             });
+            // Listen for new bonus/other fields and resistance type selectors
+            ['status_iniciativa_outros','status_atencao_outros'].forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener('input', updateDerivedSaves); });
+            ['res_type_ast','res_type_for','res_type_int','res_type_ref','res_type_von'].forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener('change', recalcResistances); });
+            ['res_other_ast','res_other_for','res_other_int','res_other_ref','res_other_von'].forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener('input', recalcResistances); });
+            const perfilSel = document.getElementById('perfil_atributo'); if(perfilSel) perfilSel.addEventListener('change', computeCDAmaldicada);
+            const perfilOut = document.getElementById('perfil_cd_outros'); if(perfilOut) perfilOut.addEventListener('input', computeCDAmaldicada);
         }
 
         function calcModifiers() {
@@ -744,36 +1061,61 @@
                 document.getElementById(`m_${k}`).innerText = mod >= 0 ? `+${mod}` : mod;
             });
             recalcAllSkills();
+            updateDerivedSaves();
+        }
+
+        function getActiveSheetId() {
+            let id = localStorage.getItem('sheet_jjk_v5_active');
+            if(!id) {
+                // create default
+                id = 'sheet_default';
+                localStorage.setItem('sheet_jjk_v5_active', id);
+                if(!localStorage.getItem('sheet_jjk_v5_list')) localStorage.setItem('sheet_jjk_v5_list', JSON.stringify([id]));
+            }
+            return id;
+        }
+
+        function ensureSheetListContains(id) {
+            let list = JSON.parse(localStorage.getItem('sheet_jjk_v5_list') || '[]');
+            if(!list.includes(id)) { list.push(id); localStorage.setItem('sheet_jjk_v5_list', JSON.stringify(list)); }
         }
 
         function commitCache() {
+            const active = getActiveSheetId();
+            const pageFields = {};
             document.querySelectorAll("[data-autosave]").forEach(field => {
-                if(field.type === "checkbox") localStorage.setItem(field.id, field.checked);
-                else localStorage.setItem(field.id, field.value);
+                if(field.type === "checkbox") pageFields[field.id] = field.checked;
+                else pageFields[field.id] = field.value;
             });
-            localStorage.setItem("sheet_jjk_v5", JSON.stringify(stateArrays)); // Nome do cache atualizado para evitar conflitos
+            const payload = { fields: pageFields, stateArrays };
+            localStorage.setItem(`sheet_jjk_v5::${active}`, JSON.stringify(payload));
+            ensureSheetListContains(active);
             const toast = document.getElementById("autosave-toast");
-            toast.style.display = "block";
-            setTimeout(() => { toast.style.display = "none"; }, 1000);
+            if(toast){ toast.style.display = "block"; setTimeout(() => { toast.style.display = "none"; }, 1000); }
         }
 
         function loadSheetCache() {
-            document.querySelectorAll("[data-autosave]").forEach(field => {
-                const val = localStorage.getItem(field.id);
-                if(val !== null) {
-                    if(field.type === "checkbox") field.checked = (val === "true");
-                    else field.value = val;
-                }
-            });
-
-            const complex = localStorage.getItem("sheet_jjk_v5");
-            if(complex) {
-                stateArrays = JSON.parse(complex);
-                if(stateArrays.avatarBase64) {
-                    document.getElementById("view_avatar_img").src = stateArrays.avatarBase64;
-                    document.getElementById("view_avatar_img").style.display = "block";
-                    document.getElementById("avatar_placeholder").style.display = "none";
-                }
+            // load active sheet
+            const active = getActiveSheetId();
+            const raw = localStorage.getItem(`sheet_jjk_v5::${active}`);
+            if(raw) {
+                try {
+                    const payload = JSON.parse(raw);
+                    const fields = payload.fields || {};
+                    Object.keys(fields).forEach(id => {
+                        const field = document.getElementById(id);
+                        if(field) {
+                            if(field.type === 'checkbox') field.checked = (fields[id] === true || fields[id] === 'true');
+                            else field.value = fields[id];
+                        }
+                    });
+                    if(payload.stateArrays) stateArrays = payload.stateArrays;
+                    if(!stateArrays.perfilAmaldiçoado) stateArrays.perfilAmaldiçoado = {atributo:'int', outros:0, cd:0};
+                    if(stateArrays.avatarBase64) {
+                        const img = document.getElementById("view_avatar_img");
+                        img.src = stateArrays.avatarBase64; img.style.display = 'block'; document.getElementById('avatar_placeholder').style.display='none';
+                    }
+                } catch(e){ console.error('Erro ao carregar ficha', e); }
             }
 
             calcModifiers();
@@ -793,7 +1135,121 @@
             renderAptidoes();
             renderRestricoes();
             renderInvocacoes();
+            updateSheetsListUI();
         }
+
+        function setupSheetOptions(){
+            document.getElementById('opt-clear').addEventListener('click', (e)=>{ e.preventDefault(); document.getElementById('modalClearCache').querySelector('.btn-danger').click(); });
+            document.getElementById('opt-export').addEventListener('click', (e)=>{ e.preventDefault(); openExportImportModal(); });
+            document.getElementById('opt-print').addEventListener('click', (e)=>{ e.preventDefault(); exportToPDF(); });
+            document.getElementById('opt-manage').addEventListener('click', (e)=>{ e.preventDefault(); const modal = new bootstrap.Modal(document.getElementById('modalManageSheets')); modal.show(); updateSheetsListUI(); });
+        }
+
+        function exportJSON(){
+            const active = getActiveSheetId();
+            const raw = localStorage.getItem(`sheet_jjk_v5::${active}`) || '{}';
+            const name = (document.getElementById('h_nome')?.value || active).replace(/\s+/g,'_');
+            const blob = new Blob([raw], {type: 'application/json'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `${name}_${new Date().toISOString().replace(/[:.]/g,'-')}.json`;
+            document.body.appendChild(a); a.click(); a.remove();
+        }
+
+        async function exportToPDF(){
+            const source = document.querySelector('.sheet-body-layout') || document.body;
+            const clone = source.cloneNode(true);
+            clone.style.position = 'absolute';
+            clone.style.top = '-9999px';
+            clone.style.left = '-9999px';
+            clone.style.width = '1200px';
+            clone.style.height = 'auto';
+            clone.style.overflow = 'visible';
+            clone.querySelectorAll('.tab-view-pane').forEach(p => { p.style.display = 'block'; });
+            clone.querySelectorAll('.collapse').forEach(c => { c.classList.add('show'); c.style.display = 'block'; });
+            document.body.appendChild(clone);
+            const canvas = await html2canvas(clone, {scale: 2, backgroundColor: '#090b11', useCORS: true});
+            document.body.removeChild(clone);
+            const imgData = canvas.toDataURL('image/png');
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({orientation:'portrait', unit:'mm', format:'a4'});
+            const pageWidth = pdf.internal.pageSize.getWidth();
+            const pageHeight = pdf.internal.pageSize.getHeight();
+            const imgProps = pdf.getImageProperties(imgData);
+            const imgWidth = pageWidth;
+            const imgHeight = (imgProps.height * imgWidth) / imgProps.width;
+            let heightLeft = imgHeight;
+            let position = 0;
+            pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+            heightLeft -= pageHeight;
+            while (heightLeft > 0) {
+                position -= pageHeight;
+                pdf.addPage();
+                pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                heightLeft -= pageHeight;
+            }
+            const name = (document.getElementById('h_nome')?.value || getActiveSheetId()).replace(/\s+/g,'_');
+            pdf.save(`${name}_${new Date().toISOString().replace(/[:.]/g,'-')}.pdf`);
+        }
+
+        function openExportImportModal() {
+            const modal = new bootstrap.Modal(document.getElementById('modalExportImport'));
+            const fileInput = document.getElementById('import_file_input');
+            if (fileInput) fileInput.value = '';
+            modal.show();
+        }
+
+        function importSelectedCharacter(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                try {
+                    const data = JSON.parse(ev.target.result);
+                    if (typeof data !== 'object' || data === null) throw new Error('Formato inválido do JSON.');
+                    localStorage.setItem(`sheet_jjk_v5::${getActiveSheetId()}`, JSON.stringify(data));
+                    loadSheetCache();
+                    const modalEl = document.getElementById('modalExportImport');
+                    const modal = bootstrap.Modal.getInstance(modalEl);
+                    if (modal) modal.hide();
+                    alert('Personagem importado com sucesso.');
+                } catch (err) {
+                    alert('Falha ao importar o arquivo: ' + err.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function updateSheetsListUI(){
+            const container = document.getElementById('sheets-list');
+            if(!container) return;
+            const list = JSON.parse(localStorage.getItem('sheet_jjk_v5_list')||'[]');
+            container.innerHTML = '';
+            list.forEach(id => {
+                const active = (id === getActiveSheetId());
+                const item = document.createElement('div');
+                item.className = 'list-group-item list-group-item-dark d-flex justify-content-between align-items-center';
+                item.innerHTML = `<div>${id}</div><div class="btn-group btn-group-sm"><button class="btn btn-outline-light btn-switch" data-id="${id}">${active? 'Ativa':'Abrir'}</button><button class="btn btn-outline-danger btn-del" data-id="${id}">Apagar</button></div>`;
+                container.appendChild(item);
+            });
+            container.querySelectorAll('.btn-switch').forEach(b=> b.addEventListener('click', e=>{ switchToSheet(e.target.dataset.id); }));
+            container.querySelectorAll('.btn-del').forEach(b=> b.addEventListener('click', e=>{ deleteSheet(e.target.dataset.id); }));
+            document.getElementById('btn-create-sheet').addEventListener('click', ()=>{ const name = document.getElementById('new_sheet_name').value.trim()||(`sheet_${Date.now()}`); createNewSheet(name); });
+        }
+
+        function createNewSheet(name){
+            const id = name.replace(/\s+/g,'_') + '_' + Date.now();
+            localStorage.setItem('sheet_jjk_v5_active', id);
+            ensureSheetListContains(id);
+            // initialize empty
+            localStorage.setItem(`sheet_jjk_v5::${id}`, JSON.stringify({fields:{}, stateArrays:{ataques:[], inventario:[], caracteristicas:[], tecnicas:[], feiticos:[], habilidades:[], talentos:[], aptidoes:[], restricoes:[], invocacoes:[], avatarBase64: '', perfilAmaldiçoado: {atributo: 'int', outros: 0, cd: 0}}}));
+            loadSheetCache();
+            updateSheetsListUI();
+        }
+
+        function switchToSheet(id){ localStorage.setItem('sheet_jjk_v5_active', id); loadSheetCache(); updateSheetsListUI(); }
+
+        function deleteSheet(id){ if(!confirm('Apagar ficha '+id+'?')) return; localStorage.removeItem(`sheet_jjk_v5::${id}`); let list = JSON.parse(localStorage.getItem('sheet_jjk_v5_list')||'[]'); list = list.filter(x=>x!==id); localStorage.setItem('sheet_jjk_v5_list', JSON.stringify(list)); if(getActiveSheetId()===id){ localStorage.setItem('sheet_jjk_v5_active', list[0]||'sheet_default'); } updateSheetsListUI(); loadSheetCache(); }
 
         function initAvatarHandler() {
             document.getElementById("file_avatar_loader").addEventListener("change", function() {
@@ -848,7 +1304,7 @@
         }
 
         // 3. FEITIÇOS (Herdou a complexidade)
-        function addFeiticoCard() { if(!stateArrays.feiticos) stateArrays.feiticos = []; stateArrays.feiticos.push({nome: "", nivel: 1, conjuracao: "", alvo: "", duracao: "", descricao: ""}); renderFeiticos(); commitCache(); }
+        function addFeiticoCard() { if(!stateArrays.feiticos) stateArrays.feiticos = []; stateArrays.feiticos.push({nome: "", nivel: 1, conjuracao: "", alvo: "", duracao: "", alcance: "", descricao: ""}); renderFeiticos(); commitCache(); }
         function removeFeiticoCard(idx) { stateArrays.feiticos.splice(idx, 1); renderFeiticos(); commitCache(); }
         function syncFeitico(idx, field, val) { stateArrays.feiticos[idx][field] = val; commitCache(); }
         function renderFeiticos() {
@@ -862,13 +1318,17 @@
                         <div class="row g-2 mb-2">
                             <div class="col-6"><label class="form-label text-muted small mb-1">Nível</label><input type="number" min="0" class="card-input" value="${f.nivel}" onchange="syncFeitico(${idx}, 'nivel', this.value)"></div>
                             <div class="col-6"><label class="form-label text-muted small mb-1">Conjuração</label><input type="text" class="card-input" value="${f.conjuracao}" placeholder="Ex: Ação" onchange="syncFeitico(${idx}, 'conjuracao', this.value)"></div>
-                            <div class="col-6"><label class="form-label text-muted small mb-1">Alvo</label><input type="text" class="card-input" value="${f.alvo}" placeholder="Ex: Inimigo" onchange="syncFeitico(${idx}, 'alvo', this.value)"></div>
-                            <div class="col-6"><label class="form-label text-muted small mb-1">Duração</label><input type="text" class="card-input" value="${f.duracao}" placeholder="Ex: Instantâneo" onchange="syncFeitico(${idx}, 'duracao', this.value)"></div>
+                            <div class="col-4"><label class="form-label text-muted small mb-1">Alvo</label><input type="text" class="card-input" value="${f.alvo}" placeholder="Ex: Inimigo" onchange="syncFeitico(${idx}, 'alvo', this.value)"></div>
+                            <div class="col-4"><label class="form-label text-muted small mb-1">Duração</label><input type="text" class="card-input" value="${f.duracao}" placeholder="Ex: Instantâneo" onchange="syncFeitico(${idx}, 'duracao', this.value)"></div>
+                            <div class="col-4"><label class="form-label text-muted small mb-1">Alcance</label><input type="text" class="card-input" value="${f.alcance || ''}" placeholder="Ex: 9m / 18m / Alcance" onchange="syncFeitico(${idx}, 'alcance', this.value)"></div>
                         </div>
                         <label class="form-label text-muted small mb-1">Efeito da Fórmula</label>
                         <textarea class="card-input card-textarea" placeholder="Efeito da Técnica Liberada..." onchange="syncFeitico(${idx}, 'descricao', this.value)">${f.descricao}</textarea>
                     </div>`;
             });
+            // atualizar perfil amaldiçoado (contagem de feitiços)
+            updatePerfilUI();
+
         }
 
         // 4. HABILIDADES
@@ -907,7 +1367,7 @@
         }
 
         // 6. APTIDÕES AMALDIÇOADAS
-        function addAptidaoCard() { if(!stateArrays.aptidoes) stateArrays.aptidoes = []; stateArrays.aptidoes.push({nome: "", nivel: 0, desc: ""}); renderAptidoes(); commitCache(); }
+        function addAptidaoCard() { if(!stateArrays.aptidoes) stateArrays.aptidoes = []; stateArrays.aptidoes.push({nome: "", nivel: 0, desc: "", custo: "", tipo: ""}); renderAptidoes(); commitCache(); }
         function removeAptidaoCard(idx) { stateArrays.aptidoes.splice(idx, 1); renderAptidoes(); commitCache(); }
         function syncAptidao(idx, field, val) { stateArrays.aptidoes[idx][field] = val; commitCache(); }
         function renderAptidoes() {
@@ -924,7 +1384,11 @@
                                 <input type="number" class="card-input text-center fw-bold text-success" value="${a.nivel}" min="0" max="5" onchange="syncAptidao(${idx}, 'nivel', this.value)">
                             </div>
                         </div>
-                        <textarea class="card-input card-textarea mt-1" placeholder="Efeito (Níveis 0 a 5)..." onchange="syncAptidao(${idx}, 'desc', this.value)">${a.desc}</textarea>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6"><input type="text" class="card-input" value="${a.custo}" placeholder="Custo" onchange="syncAptidao(${idx}, 'custo', this.value)"></div>
+                            <div class="col-6"><input type="text" class="card-input" value="${a.tipo}" placeholder="Tipo" onchange="syncAptidao(${idx}, 'tipo', this.value)"></div>
+                        </div>
+                        <textarea class="card-input card-textarea mt-1" placeholder="Descrição..." onchange="syncAptidao(${idx}, 'desc', this.value)">${a.desc}</textarea>
                     </div>`;
             });
         }
@@ -1036,6 +1500,89 @@
             commitCache();
         }
 
+        function updateDerivedSaves(){
+            // iniciativa = mod Destreza + outros
+            const dex = parseInt(document.getElementById('a_des')?.value)||0; const dexMod = Math.floor((dex-10)/2);
+            const iniOut = parseInt(document.getElementById('status_iniciativa_outros')?.value)||0;
+            const iniEl = document.getElementById('status_iniciativa'); if(iniEl) iniEl.value = dexMod + iniOut;
+
+            // atenção = Percepção total + 10 + outros
+            const percIdx = skillDatabase.findIndex(s=>s.n && s.n.toLowerCase().startsWith('percep'));
+            let percTotal = 10;
+            if(percIdx>=0){ const el = document.getElementById(`total_sk_${percIdx}`); if(el) percTotal = parseInt(el.innerText)||0; }
+            const attOut = parseInt(document.getElementById('status_atencao_outros')?.value)||0;
+            const attEl = document.getElementById('status_atencao'); if(attEl) attEl.value = percTotal + 10 + attOut;
+        }
+
+        function recalcResistances(){
+            const mapping = { res_ast: 'a_int', res_for: 'a_con', res_int: 'a_con', res_ref: 'a_des', res_von: 'a_sab' };
+            const trainingBonus = getTrainingBonus(); const masteryBonus = getMasteryBonus();
+            Object.keys(mapping).forEach(resId => {
+                const attrId = mapping[resId];
+                const attrVal = parseInt(document.getElementById(attrId)?.value)||0;
+                const base = Math.floor((attrVal-10)/2);
+                const typeEl = document.getElementById(`res_type_${resId.split('_')[1]}`);
+                const otherEl = document.getElementById(`res_other_${resId.split('_')[1]}`);
+                let add = 0; if(typeEl){ if(typeEl.value==='trained') add = trainingBonus; else if(typeEl.value==='mastery') add = masteryBonus; }
+                const other = otherEl? (parseInt(otherEl.value)||0) : 0;
+                const total = base + add + other;
+                const el = document.getElementById(resId); if(el) el.value = total;
+            });
+            updateDerivedSaves();
+        }
+
+        let currentResistanceModalKey = null;
+        const resistanceLabels = {
+            ast: 'Astúcia', for: 'Fortitude', int: 'Integridade', ref: 'Reflexos', von: 'Vontade', ini: 'Iniciativa', att: 'Atenção'
+        };
+
+        function openResistanceModal(key){
+            currentResistanceModalKey = key;
+            const title = resistanceLabels[key] || 'Resistência';
+            document.getElementById('modalResistanceLabel').innerText = `Configurar ${title}`;
+            const hideTraining = (key === 'ini' || key === 'att');
+            document.getElementById('modal_res_type_container').style.display = hideTraining ? 'none' : 'block';
+            document.getElementById('modal_res_type').value = 'none';
+            document.getElementById('modal_res_other').value = 0;
+
+            if (key === 'ini' || key === 'att') {
+                const otherEl = document.getElementById(`status_${key === 'ini' ? 'iniciativa' : 'atencao'}_outros`);
+                document.getElementById('modal_res_other').value = otherEl?.value || 0;
+            } else {
+                const typeEl = document.getElementById(`res_type_${key}`);
+                const otherEl = document.getElementById(`res_other_${key}`);
+                document.getElementById('modal_res_type').value = typeEl?.value || 'none';
+                document.getElementById('modal_res_other').value = otherEl?.value || 0;
+            }
+            const modal = new bootstrap.Modal(document.getElementById('modalResistanceConfig'));
+            modal.show();
+        }
+
+        function saveResistanceConfig(){
+            if(!currentResistanceModalKey) return;
+            const key = currentResistanceModalKey;
+            const type = document.getElementById('modal_res_type').value;
+            const other = parseInt(document.getElementById('modal_res_other').value) || 0;
+            if (key === 'ini' || key === 'att') {
+                const otherEl = document.getElementById(`status_${key === 'ini' ? 'iniciativa' : 'atencao'}_outros`);
+                if(otherEl) otherEl.value = other;
+            } else {
+                const typeEl = document.getElementById(`res_type_${key}`);
+                const otherEl = document.getElementById(`res_other_${key}`);
+                if(typeEl) typeEl.value = type;
+                if(otherEl) otherEl.value = other;
+            }
+            recalcResistances();
+            commitCache();
+            const modalEl = document.getElementById('modalResistanceConfig');
+            const modal = bootstrap.Modal.getInstance(modalEl);
+            if(modal) modal.hide();
+        }
+            const modalEl = document.getElementById('modalResistanceConfig');
+            const modal = bootstrap.Modal.getInstance(modalEl);
+            if(modal) modal.hide();
+        
+
         function loadLifeDeathStates() {
             ['life_1', 'life_2', 'life_3', 'death_1', 'death_2', 'death_3'].forEach(id => {
                 const el = document.getElementById(id);
@@ -1043,7 +1590,15 @@
             });
         }
 
-        function executeHardReset() { localStorage.clear(); location.reload(); }
+        function executeHardReset() {
+            const active = getActiveSheetId();
+            localStorage.removeItem(`sheet_jjk_v5::${active}`);
+            // remove from list
+            let list = JSON.parse(localStorage.getItem('sheet_jjk_v5_list')||'[]');
+            list = list.filter(x=>x!==active); localStorage.setItem('sheet_jjk_v5_list', JSON.stringify(list));
+            localStorage.setItem('sheet_jjk_v5_active', list[0]||'sheet_default');
+            location.reload();
+        }
         function debounce(func, wait) {
             let timeout;
             return function(...args) { clearTimeout(timeout); timeout = setTimeout(() => func.apply(this, args), wait); };
